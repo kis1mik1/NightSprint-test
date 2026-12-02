@@ -49,13 +49,31 @@ for(const model of require('../electron/catalog.ts').cars){
   peak=Math.max(peak,Math.abs(v.slipDegrees))
  }
  console.log('DRIFT',model.id,peak.toFixed(1),'exit',v.slipDegrees.toFixed(1));assert(peak>10 && Math.abs(v.slipDegrees)<7)
+ // Approach the raised boulevard paving with the right tires. The road edge
+ // is 14 cm high here. It should compress one side without a barrier impact.
+ const curb=r.route.at(400),angle=Math.atan2(curb.fx,curb.fz)+.17,offset=curb.width/2-2.7
+ v.reset(curb.x+curb.fz*offset,curb.z-curb.fx*offset,angle,curb.y,400)
+ for(let tick=0;tick<120;tick++)v.step(idle)
+ v.body.velocity.set(18*Math.sin(angle),0,-18*Math.cos(angle))
+ const contactsBefore=v.railContacts
+ let curbSignal=0,flatSignal=0
+ for(let tick=0;tick<125;tick++){
+   v.step(idle)
+   const pos=r.route.locate(v.body.position.x,-v.body.position.z,v.body.position.y-.57,v.progress)
+   v.progress=pos.s
+   curbSignal=Math.max(curbSignal,v.impactMotion.y)
+   if(pos.dist<curb.width/2-1.6)flatSignal=Math.max(flatSignal,v.impactMotion.y)
+ }
+ assert(curbSignal>.3 && flatSignal<.01 && contactsBefore===v.railContacts)
+ assert(v.speed*3.6>50)
+ console.log('CURB',model.id,'64.8 km/h approach, exit', (v.speed*3.6).toFixed(1), 'km/h')
  place(r,3450);const h=r.route.at(3450)
  v.reset(h.x+h.fz*9.5,h.z-h.fx*9.5,Math.atan2(h.fx,h.fz)+.35,h.y,3450)
  v.body.velocity.set(h.fx*32+h.fz*12,0,-h.fz*32+h.fx*12)
  let impactSpeed=0,exitSpeed=0,normal=0
  for(let i=0;i<190;i++){const prev=v.speed;v.step(idle);if(!impactSpeed && v.railContacts){impactSpeed=prev*3.6;exitSpeed=v.speed*3.6}if(impactSpeed)normal=Math.min(normal,v.body.velocity.x*h.fz+v.body.velocity.z*h.fx)}
  console.log('GUARD',model.id,'entry/exit',impactSpeed.toFixed(1),exitSpeed.toFixed(1),'inward speed',normal.toFixed(1))
- assert(impactSpeed && exitSpeed<impactSpeed && normal> -2)
+ assert(impactSpeed-exitSpeed>5 && impactSpeed-exitSpeed<17 && normal> -2)
  v.reset(h.x+h.fz*9.5,h.z-h.fx*9.5,Math.atan2(h.fx,h.fz)+Math.PI/2,h.y,3450)
  v.body.velocity.set(h.fz*12,0,h.fx*12)
  const previousContacts=v.railContacts

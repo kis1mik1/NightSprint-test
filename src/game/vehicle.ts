@@ -37,6 +37,8 @@ export class Vehicle {
   readonly engine:Powertrain
   private drifting=false
   private brakePedal=0
+  // Local chassis acceleration from solid contact, sampled by the chase camera.
+  readonly impactMotion=new Vec3()
   private impactStrength=0
   private steering = 0
   private reverse = false
@@ -45,7 +47,7 @@ export class Vehicle {
   private impactTicks = 0
   private rearGrip = 1
   signedSpeed = 0
-  readonly priorWheels=Array.from({length:4},()=>({rotation:0,steer:0,length:restLength}))
+  readonly priorWheels=Array.from({length:4},()=>({rotation:0,steer:0,length:restLength,misses:3,point:new Vec3(),normal:new Vec3()}))
 
   speed = 0
   heading = 0
@@ -74,9 +76,19 @@ export class Vehicle {
         this.impactNormal.normalize()
         this.impactStrength=Math.min(1,approach/12)
         this.impactTicks=12
+        this.impactMotion.x=this.impactStrength*this.impactNormal.dot(this.lateral)
+        this.impactMotion.z=this.impactStrength*this.impactNormal.dot(this.forward)
+        // Sliding friction can consume only a fraction of the incoming normal
+        // momentum. Apply it at the contact patch so the struck corner can rotate.
+        const arm=contact.bi===this.body?contact.ri:contact.rj
+        const tangent=this.impactImpulse.set(this.impactNormal.z,0,-this.impactNormal.x)
+        const along=this.body.velocity.dot(tangent)+this.body.angularVelocity.y*(arm.z*tangent.x-arm.x*tangent.z)
+        const loss=Math.min(Math.abs(along)*.35,approach*.14)
+        tangent.scale(-Math.sign(along)*loss*this.body.mass,tangent)
+        this.body.applyImpulse(tangent,arm)
       }
     })
-    this.world.addContactMaterial(new ContactMaterial(chassis, rail, {friction:0.014,restitution:0,contactEquationStiffness:5e6,contactEquationRelaxation:7}))
+    this.world.addContactMaterial(new ContactMaterial(chassis, rail, {friction:.035,restitution:0,contactEquationStiffness:5e6,contactEquationRelaxation:7}))
     this.sections=coastalColliders(this.world,rail)
     this.body.mass=spec.mass
     this.body.addShape(new Box(new Vec3(spec.width*.48,.24,spec.length*.49)),new Vec3(0,-.08,0))
@@ -127,8 +139,8 @@ export class Vehicle {
     this.body.aabbNeedsUpdate = true
     this.body.wakeUp()
     this.engine.reset();this.drifting=false;this.brakePedal=0
-    this.steering = 0;this.rearGrip=1;this.reverse=false;this.impactTicks=0
-    for(const w of this.priorWheels){w.rotation=w.steer=0;w.length=restLength}
+    this.steering = 0;this.rearGrip=1;this.reverse=false;this.impactTicks=0;this.impactMotion.setZero()
+    for(const w of this.priorWheels){w.rotation=w.steer=0;w.length=restLength;w.misses=3}
     for (const wheel of this.controller.wheelInfos) {
       wheel.rotation = wheel.deltaRotation = wheel.steering = wheel.engineForce = wheel.brake = 0
       wheel.suspensionLength = restLength
@@ -189,15 +201,18 @@ export class Vehicle {
       ? Math.min(1,Math.abs(this.steering)/steerLimit)*fastTurn : 0
     const desiredSlip=cornering*(braking?12:input.gas?3.5:0)
     const gripReturn=desiredSlip>0?Math.min(1,slip/desiredSlip):1
-    // At terminal speed the limiter unloads the driven wheels. Reduce their
-    // cornering reserve progressively near the limiter in top gear under throttle.
+    // At high speed a loaded rear axle can retain full grip even at steering lock.
+    // Briefly reduce the reserve on power, releasing it as soon as slip develops.
     const transmission=this.engine.spec
     const nearLimiter=this.engine.gear===transmission.ratios.length
       ? Math.max(0,Math.min(1,(this.engine.rpm/transmission.upshift-.92)/.08)) : 0
-    const gripReduction=braking?.70:.26+.035*nearLimiter*this.engine.load
+    const highGear=this.engine.gear>=transmission.ratios.length-1
+    const highSpeed=highGear ? Math.min(1,Math.max(0,(v-45)/17)) : 0
+    const initialReserve=highSpeed*.16*Math.max(0,1-slip/2.5)
+    const gripReduction=braking?.70:.26+Math.max(initialReserve,.035*nearLimiter)*this.engine.load
     const cornerGrip=1-cornering*gripReduction*(1-gripReturn*gripReturn)
     const targetGrip=holding ? (handbrake?.27:.62)+(handbrake?.73:.38)*stretch : cornerGrip
-    const response=targetGrip<this.rearGrip?18:unwinding?12:4
+    const response=targetGrip<this.rearGrip?18:unwinding?12:highSpeed>.5?10:4
     this.rearGrip+=(targetGrip-this.rearGrip)*(1-Math.exp(-response*physicsStep))
     if(handbrake)drive*=.16
     const rearBrake=handbrake? (this.drifting?10200*(1-.7*stretch):11200):0
@@ -209,6 +224,11 @@ export class Vehicle {
       const asphalt=surface.dist<=surface.width/2
       const previous=this.priorWheels[i]
       previous.rotation=wheel.rotation;previous.steer=wheel.steering;previous.length=wheel.suspensionLength
+      if(wheel.isInContact && wheel.raycastResult.hasHit){
+        previous.misses=0
+        previous.point.copy(wheel.raycastResult.hitPointWorld)
+        previous.normal.copy(wheel.raycastResult.hitNormalWorld)
+      }else previous.misses=Math.min(3,previous.misses+1)
       wheel.frictionSlip = (asphalt ? this.spec.grip*1.16 : .73)*(i>=2?(1.16+.30*fastTurn)*this.rearGrip:1.07+.20*fastTurn)
       this.controller.setSteeringValue(i < 2 ? this.steering : 0, i)
       const rollingResistance = (asphalt ? 24 : 460) * Math.max(-1, Math.min(1, v))
@@ -220,12 +240,14 @@ export class Vehicle {
     // Vehicle +Y yaw and signed lateral slip grow in the same direction.
     // Bound the requested yaw rate by the lateral acceleration available at
     // the current speed. Countersteer and neutral steering aim for low slip.
-    if(grounded && v>4 && slip>3){
+    const releasing=highSpeed>.5 && (target===0 || unwinding) && !holding
+    const freeSlip=releasing?1:3
+    if(grounded && v>4 && slip>freeSlip){
       const drifting=this.drifting && holding
-      const allowance=drifting ? 17*demand : Math.max(3,desiredSlip)
+      const allowance=drifting ? 17*demand : Math.max(freeSlip,desiredSlip)
       const excess=Math.max(0,slip-allowance)
       const yawLimit=(this.spec.grip*9.81)/Math.max(8,v)
-      const bicycle=v*Math.tan(this.steering)/(this.spec.rearZ-this.spec.frontZ)
+      const bicycle=v*Math.tan(releasing?target:this.steering)/(this.spec.rearZ-this.spec.frontZ)
       const requested=Math.max(-yawLimit,Math.min(yawLimit,bicycle))
       const signed=Math.sign(this.slipDegrees)
       const error=signed*(this.body.angularVelocity.y-requested)+excess*Math.PI/180*3.4
@@ -233,7 +255,7 @@ export class Vehicle {
         const support=this.controller.wheelInfos.reduce((sum,w)=>sum+(w.isInContact?w.suspensionForce:0),0)
         const moment=Math.min(support*(this.spec.rearZ-this.spec.frontZ)*.65,
           error*this.body.inertia.y*9)
-        this.body.torque.y-=signed*moment*Math.min(1,(slip-3)/5)
+        this.body.torque.y-=signed*moment*Math.min(1,(slip-freeSlip)/(releasing?2:5))
       }
     }
     // Aerodynamic load acts through the chassis and the existing tire solver.
@@ -243,7 +265,22 @@ export class Vehicle {
     const drag=.43*this.speed
     this.body.force.x-=drag*this.body.velocity.x
     this.body.force.z-=drag*this.body.velocity.z
+    this.impactMotion.scale(Math.exp(-physicsStep*10),this.impactMotion)
     this.world.step(physicsStep)
+    // An abrupt compression at a raised pavement edge is distinct from the
+    // gradual travel on a bank or a grade. Keep the existing suspension solver.
+    if(v>3)for(const [i,wheel] of this.controller.wheelInfos.entries()){
+      const before=this.priorWheels[i]
+      const travel=before.length-wheel.suspensionLength
+      if(!wheel.isInContact || before.misses>2 || travel<=.045)continue
+      const hit=wheel.raycastResult.hitPointWorld
+      const rise=(hit.x-before.point.x)*before.normal.x+(hit.y-before.point.y)*before.normal.y+(hit.z-before.point.z)*before.normal.z
+      if(rise>.035){
+        const bump=Math.min(1,(travel-.045)/.11)
+        this.impactMotion.y=Math.max(this.impactMotion.y,bump)
+        this.impactMotion.x=Math.max(-1,Math.min(1,this.impactMotion.x+Math.sign(wheel.chassisConnectionPointLocal.x)*bump*.35))
+      }
+    }
     if(this.impactTicks>0){
       this.impactTicks--
       // Dissipate compression energy at the barrier, preserving tangential travel.
@@ -256,7 +293,7 @@ export class Vehicle {
           this.impactNormal.scale((.45-rebound)*this.body.mass,this.impactImpulse)
           this.body.applyImpulse(this.impactImpulse)
         }
-        this.body.angularVelocity.y*=1-.16*this.impactStrength
+        this.body.angularVelocity.y*=1-.12*this.impactStrength
       }
     }
     this.updatePose()

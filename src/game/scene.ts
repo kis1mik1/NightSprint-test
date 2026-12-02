@@ -147,7 +147,8 @@ export async function createScene(canvas:HTMLCanvasElement,selection:Selection) 
       previousGear=r.vehicle.engine.gear;previousSpeed=speed
       const fov=60+23*pace+surge*1.1-5*intro-5*closing
       camera.fov=T.MathUtils.damp(camera.fov,fov,3,Math.min(dt,.1));camera.updateProjectionMatrix()
-      const distance=5.15+pace*1.05+surge+shiftKick
+      const impact=r.vehicle.impactMotion
+      const distance=5.15+pace*1.05+surge+shiftKick+impact.z*.28
       const desiredX=x-sx*distance,desiredZ=z-cz*distance
       const behind=route.locate(desiredX,desiredZ,car.position.y-.57,r.progress)
       let eyeX=desiredX,eyeZ=desiredZ
@@ -163,12 +164,13 @@ export async function createScene(canvas:HTMLCanvasElement,selection:Selection) 
       const compressed=1-T.MathUtils.smoothstep(clearance,1.8,4.0)
       boom=snap?compressed:T.MathUtils.damp(boom,compressed,9,dt)
       chaseHeight=snap?car.position.y:T.MathUtils.damp(chaseHeight,car.position.y,12,dt)
-      eye.set(eyeX,chaseHeight+1.58+.29*pace-.8*intro-.6*closing+boom*2.7,-eyeZ)
+      eye.set(eyeX,chaseHeight+1.58+.29*pace-.8*intro-.6*closing+boom*2.7-impact.y*.12,-eyeZ)
       const ahead=route.at(Math.min(route.length,r.progress+10+pace*6))
       const peek=(1-intro)*(1-closing)*T.MathUtils.clamp(r.vehicle.signedSpeed/16,0,1)*.19
       const look=7*(1-intro)*(1-closing)*(1-boom)
       target.set(T.MathUtils.lerp(x+sx*look,ahead.x,peek),T.MathUtils.lerp(car.position.y+.38,ahead.y+1.0,peek),T.MathUtils.lerp(-z-cz*look,-ahead.z,peek))
-      camera.position.copy(eye);camera.lookAt(target);snap=false
+      camera.position.copy(eye);camera.lookAt(target)
+      camera.rotateZ(-impact.x*.027);snap=false
       effects.update(r.vehicle,Math.min(dt,.08))
       coast.update(camera,r.progress,r.elapsed);renderer.draw(scene,camera,speed*(1-closing))
     },
