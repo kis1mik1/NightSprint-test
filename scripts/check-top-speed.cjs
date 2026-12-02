@@ -1,3 +1,4 @@
+const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),root=process.cwd(),ts=require(path.join(root,'node_modules/typescript'))
 require.extensions['.ts']=(m,p)=>m._compile(ts.transpileModule(fs.readFileSync(process.env.QA_PHYSICS && p.endsWith('/vehicle.ts')?process.env.QA_PHYSICS:p,'utf8'),{compilerOptions:{module:1,target:9,esModuleInterop:true}}).outputText,p)
 const {Vehicle}=require(root+'/src/game/vehicle.ts'),{racingCourse:r}=require(root+'/src/game/track.ts'),{cars}=require(root+'/electron/catalog.ts'),{Body,Trimesh}=require(root+'/node_modules/cannon-es')
@@ -21,5 +22,7 @@ for(const m of cars)for(const direction of ['left','right']){
   if(i===126)afterRelease=rotation
   if(!turn){if(Math.abs(beta)<3&&Math.abs(v.body.angularVelocity.y)<.12){if(++ok===24&&settle===null)settle=t-1.05-23/120}else ok=0}
  }
+ assert(Math.abs(last5)<1 && entry>300,'The maneuver must begin at sustained terminal speed')
+ assert(maxSlip>2 && maxSlip<9 && settle!==null && settle<1,JSON.stringify({car:m.id,direction,entry,maxSlip,settle}))
  console.log(JSON.stringify({car:m.id,direction,entry:+entry.toFixed(1),last5:+last5.toFixed(2),peakSlip:+maxSlip.toFixed(1),maxYaw:+maxRotation.toFixed(1),extraYaw:+Math.abs((rotation-afterRelease)*180/Math.PI).toFixed(1),settled:settle===null?null:+settle.toFixed(2)}))
 }

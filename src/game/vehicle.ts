@@ -189,9 +189,15 @@ export class Vehicle {
       ? Math.min(1,Math.abs(this.steering)/steerLimit)*fastTurn : 0
     const desiredSlip=cornering*(braking?12:input.gas?3.5:0)
     const gripReturn=desiredSlip>0?Math.min(1,slip/desiredSlip):1
-    const cornerGrip=1-cornering*(braking?.70:.26)*(1-gripReturn*gripReturn)
+    // At terminal speed the limiter unloads the driven wheels. Reduce their
+    // cornering reserve progressively near the limiter in top gear under throttle.
+    const transmission=this.engine.spec
+    const nearLimiter=this.engine.gear===transmission.ratios.length
+      ? Math.max(0,Math.min(1,(this.engine.rpm/transmission.upshift-.92)/.08)) : 0
+    const gripReduction=braking?.70:.26+.035*nearLimiter*this.engine.load
+    const cornerGrip=1-cornering*gripReduction*(1-gripReturn*gripReturn)
     const targetGrip=holding ? (handbrake?.27:.62)+(handbrake?.73:.38)*stretch : cornerGrip
-    const response=targetGrip<this.rearGrip?18:unwinding?12:catching?6:4
+    const response=targetGrip<this.rearGrip?18:unwinding?12:4
     this.rearGrip+=(targetGrip-this.rearGrip)*(1-Math.exp(-response*physicsStep))
     if(handbrake)drive*=.16
     const rearBrake=handbrake? (this.drifting?10200*(1-.7*stretch):11200):0
