@@ -6,6 +6,7 @@ import {physicsStep} from './game/vehicle'
 import {createScene} from './game/scene'
 
 import {centerline,districtAt,racingCourse} from './game/track'
+import {sprint} from './api'
 import {lookup,track,type Selection} from '../electron/catalog'
 const props=defineProps<{selection:Selection;runId:string}>()
 const emit=defineEmits<{garage:[];repeat:[];ready:[]}>()
@@ -14,7 +15,7 @@ let finishSent=false, active=true
 async function save(){
   if(saving.value || record.value)return
   saving.value=true;saveError.value=''
-  try{record.value=await window.sprint.finish(props.runId,Math.floor(race.value.elapsed*1000),race.value.next-1)}
+  try{record.value=await sprint.finish(props.runId,Math.floor(race.value.elapsed*1000),race.value.next-1)}
   catch{saveError.value='Не удалось сохранить результат.'}
   finally{saving.value=false}
 }

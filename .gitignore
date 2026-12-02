@@ -58,3 +58,7 @@ __pycache__/
 /src/game/routes/curbs.json
 /src/game/routes/surface.json
 /src/game/routes/town*.json
+
+# Сервер
+dist-server/
+data/

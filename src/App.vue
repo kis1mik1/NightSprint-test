@@ -3,6 +3,7 @@ import {computed,ref} from 'vue'
 import {cars,carName,lookup,track,coastalV2,coastalV1,town04,downtown,testTrack,type Profile,type Selection,type Standing} from '../electron/catalog'
 import {centerline,mapView,road} from './game/track'
 import {timeMillis} from './game/race'
+import {sprint} from './api'
 import RaceView from './RaceView.vue'
 import Backdrop from './Backdrop.vue'
 
@@ -21,14 +22,14 @@ async function act(fn:()=>Promise<void>){
   try{await fn()}catch(e){error.value=String(e instanceof Error?e.message:e).split('Error: ').pop()??'Ошибка'}
   finally{busy.value=false}
 }
-function auth(){void act(async()=>{profile.value=await window.sprint.auth(register.value,name.value,password.value);password.value='';go('menu')})}
-function logout(){void act(async()=>{await window.sprint.logout();profile.value=undefined;register.value=false;go('login')})}
-function select(car:string,paint:string){void act(async()=>{await window.sprint.select({car,paint});Object.assign(profile.value!,{car,paint})})}
+function auth(){void act(async()=>{profile.value=await sprint.auth(register.value,name.value,password.value);password.value='';go('menu')})}
+function logout(){void act(async()=>{await sprint.logout();profile.value=undefined;register.value=false;go('login')})}
+function select(car:string,paint:string){void act(async()=>{await sprint.select({car,paint});Object.assign(profile.value!,{car,paint})})}
 function start(repeat=false){
   if(staging.value || (screen.value==='race' && !repeat))return
-  void act(async()=>{runId.value=await window.sprint.start();staging.value=true})
+  void act(async()=>{runId.value=await sprint.start();staging.value=true})
 }
-function ranking(id=track.id){void act(async()=>{rows.value=await window.sprint.standings(id);rankingTrack.value=id;go('ranking')})}
+function ranking(id=track.id){void act(async()=>{rows.value=await sprint.standings(id);rankingTrack.value=id;go('ranking')})}
 </script>
 <template>
   <RaceView v-if="staging || screen==='race'" :class="{staging}" @ready="go('race')" :key="runId" :run-id="runId" :selection="selection" @repeat="start(true)" @garage="go('garage')"/>

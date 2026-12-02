@@ -6,6 +6,10 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "build": "vue-tsc -p tsconfig.json && tsc -p electron/tsconfig.json && node -e \"require('node:fs').copyFileSync('electron/runtime-package.json','dist-electron/package.json')\" && vite build",
+    "build:server": "tsc -p server/tsconfig.json",
+    "server": "npm run build:server && node dist-server/server/index.js",
+    "test:server": "npm run build:server && node --test dist-server/server/app.test.js",
+    "dev": "vite",
     "start": "npm run build && electron .",
     "package:mac": "npm run build && electron-builder --mac dir -c.electronDist=node_modules/electron/dist --publish never",
     "package:win": "npm run build && electron-builder --win portable --x64 --publish never"
@@ -25,5 +29,8 @@
     "vite": "8.4.0",
     "vue-tsc": "3.3.14"
   },
-  "productName": "Ночной спринт"
+  "productName": "Ночной спринт",
+  "engines": {
+    "node": ">=22.13"
+  }
 }
