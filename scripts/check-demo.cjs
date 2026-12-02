@@ -260,7 +260,7 @@ async function main(){
   assert.deepEqual(after,before);await click('Ночной квартал');await until(()=>textOf('.ranking'),t=>t?.includes('Пока нет финишей'))
   const {DatabaseSync}=require('node:sqlite'),db=new DatabaseSync(path.join(profile,'sprint.sqlite'),{readOnly:true})
   const attempts=db.prepare('SELECT track,car,time,date FROM results').all();db.close()
-  assert.equal(attempts.length,entries);assert(attempts.every(r=>r.track==='coastal-sprint-v3'));assert.equal(new Set(attempts.map(r=>r.car)).size,entries);console.log('SQLite',attempts)
+  assert.equal(attempts.length,entries);assert(attempts.every(r=>r.track==='coastal-sprint-v4'));assert.equal(new Set(attempts.map(r=>r.car)).size,entries);console.log('SQLite',attempts)
   console.log('WebGL',[...renderingErrors]);assert.equal(renderingErrors.size,0)
   if(cornerFailure)throw cornerFailure
 

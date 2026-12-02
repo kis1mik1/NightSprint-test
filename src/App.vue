@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
-import {cars,carName,lookup,track,coastalV2,coastalV1,town04,downtown,testTrack,type Profile,type Selection,type Standing} from '../electron/catalog'
+import {cars,carName,lookup,track,coastalV3,coastalV2,coastalV1,town04,downtown,testTrack,type Profile,type Selection,type Standing} from '../electron/catalog'
 import {centerline,mapView,road} from './game/track'
 import {timeMillis} from './game/race'
 import RaceView from './RaceView.vue'
@@ -62,7 +62,7 @@ function ranking(id=track.id){void act(async()=>{rows.value=await window.sprint.
         <svg :viewBox="mapView" aria-label="Схема городского спринта"><polyline :points="centerline" fill="none" stroke="#81e1cd" stroke-width="6"/><circle :cx="road[0].x" :cy="-road[0].z" r="10" fill="white"/><circle :cx="road.at(-1)!.x" :cy="-road.at(-1)!.z" r="10" fill="#ffb479"/></svg>
         <p>11,29 км · 25 контрольных точек · Заезд на время</p><div class="preview-car">{{current.model.name}} · {{current.finish.name}}</div><button :disabled="busy" @click="start()">Старт ↗</button>
       </section>
-      <section v-else key="ranking" class="panel ranking"><h1>Рейтинг</h1><div class="choices"><button v-for="c in [track,coastalV2,coastalV1,town04,downtown,testTrack]" :key="c.id" :aria-pressed="c.id===rankingTrack" @click="ranking(c.id)">{{c.name}}</button></div>
+      <section v-else key="ranking" class="panel ranking"><h1>Рейтинг</h1><div class="choices"><button v-for="c in [track,coastalV3,coastalV2,coastalV1,town04,downtown,testTrack]" :key="c.id" :aria-pressed="c.id===rankingTrack" @click="ranking(c.id)">{{c.name}}</button></div>
         <p v-if="!rows.length">Пока нет финишей на этой трассе.</p>
         <table v-else><thead><tr><th>Место</th><th>Пилот</th><th>Машина</th><th>Время</th><th>Дата</th></tr></thead><tbody><tr v-for="(r,i) in rows" :key="r.id" :class="{own:r.player===profile?.name}"><td>{{rows.findIndex(s=>s.time===r.time)+1}}</td><td>{{r.player}}</td><td>{{carName(r.car)}}</td><td>{{timeMillis(r.time)}}</td><td>{{new Date(r.date).toLocaleDateString('ru-RU')}}</td></tr></tbody></table>
       </section>

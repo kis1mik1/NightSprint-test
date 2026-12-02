@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { cars, lookup, track, coastalV2,coastalV1, town04, downtown, testTrack, type Selection } from './catalog.js'
+import { cars, lookup, track, coastalV3,coastalV2,coastalV1, town04, downtown, testTrack, type Selection } from './catalog.js'
 
 const derive=promisify(scrypt)
 export class Store {
@@ -51,7 +51,7 @@ export class Store {
     const {place}=this.db.prepare('SELECT 1+COUNT(*) place FROM (SELECT MIN(time) t FROM results WHERE track=? GROUP BY player) WHERE t<?').get(track.id,best)!
     return {best:Number(best),place:Number(place)}
   }
-  standings(trackId:string=track.id){this.player();if(![track.id,coastalV2.id,coastalV1.id,town04.id,downtown.id,testTrack.id].includes(trackId))throw Error('Неизвестная трасса.');return this.db.prepare(`WITH attempts AS (
+  standings(trackId:string=track.id){this.player();if(![track.id,coastalV3.id,coastalV2.id,coastalV1.id,town04.id,downtown.id,testTrack.id].includes(trackId))throw Error('Неизвестная трасса.');return this.db.prepare(`WITH attempts AS (
     SELECT *, ROW_NUMBER() OVER (PARTITION BY player ORDER BY time,date,id) n FROM results WHERE track=?
   ) SELECT r.id,p.name player,r.car,r.track,r.time,r.date FROM attempts r JOIN profiles p ON p.id=r.player
     WHERE n=1 ORDER BY r.time,r.date,r.id`).all(trackId)}

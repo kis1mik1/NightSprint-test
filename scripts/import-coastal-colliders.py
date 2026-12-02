@@ -80,7 +80,7 @@ for node in doc['nodes']:
             acc=[doc['accessors'][p['attributes']['POSITION']] for p in mesh['primitives']]
             low=[min(a['min'][k] for a in acc) for k in range(3)]
             high=[max(a['max'][k] for a in acc) for k in range(3)]
-        elif name in ('BoulevardLamp','ExpressLamp','Yard_flood','Guide','Chevron'):
+        elif name in ('BoulevardLamp','ExpressLamp','Yard_flood','Guide','Chevron') or name.startswith('Coastal_board_'):
             low=[-.12,0,-.12];high=[.12,3,.12]
         else:continue
         attrs=part.get('extensions',{}).get('EXT_mesh_gpu_instancing',{}).get('attributes')

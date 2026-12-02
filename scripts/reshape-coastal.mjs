@@ -1,15 +1,33 @@
-// Bake the v3 road, scenery and lighting together, starting from the original v2 directory.
+// Bake road, scenery and lights together. Each source survey advances one version.
 import fs from 'node:fs'
 import path from 'node:path'
+import {addTurnBoards,replacesChevron} from './coastal-turn-boards.mjs'
 const [src,dest]=process.argv.slice(2)
-if(!src || !dest || path.resolve(src)===path.resolve(dest))throw Error('Usage: node scripts/reshape-coastal.mjs <v2 assets> <v3 assets>')
+if(!src || !dest || path.resolve(src)===path.resolve(dest))throw Error('Usage: node scripts/reshape-coastal.mjs <source assets> <output assets>')
 const survey=JSON.parse(fs.readFileSync(path.join(src,'route/survey.json'))), old=survey.rows
-if(survey.version===3)throw Error('Use original v2 assets')
+const sourceVersion=survey.version??2
+if(![2,3].includes(sourceVersion))throw Error('Expected Coastal v2 or v3 source assets')
 const rad=Math.PI/180
 const ease=(s,a,b)=>(1-Math.cos(Math.PI*Math.max(0,Math.min(1,(s-a)/(b-a)))))/2
 const turns=[[810,960,1010,1150,-38],[2630,2785,2830,2990,49],[4270,4420,4485,4640,-54],
   [8510,8660,8700,8870,-49],[9660,9820,9865,10030,-59],[10680,10835,10915,11100,44]]
 function delta(s,heading){
+  if(sourceVersion===3){
+    // Headings in degrees, distances along the survey in metres. Cosine ramps
+    // bring curvature back to zero before each following straight.
+    let target,weight
+    if(s>=600 && s<1620){
+      target=19+86*ease(s,835,1045)-46*ease(s,1320,1510)
+      weight=ease(s,600,795)-ease(s,1510,1620)
+    }else if(s>=3290 && s<7330){
+      target=16+86*ease(s,6700,6910)
+      weight=ease(s,3290,3680)-ease(s,7020,7330)
+    }else if(s>=9400 && s<10430){
+      target=-18-80*ease(s,9660,9865)+69*ease(s,10045,10250)
+      weight=ease(s,9400,9580)-ease(s,10250,10430)
+    }else return 0
+    return (target*rad-heading)*weight
+  }
   let angle=0
   for(const [a,b,c,d,turn] of turns)angle+=turn*rad*(ease(s,a,b)-ease(s,c,d))
   return angle+(-11*rad-heading)*(ease(s,5530,5585)-ease(s,6940,7180))
@@ -60,7 +78,8 @@ const rows=old.map((r,i)=>{
 })
 function rebuild(file){
   const packed=fs.readFileSync(path.join(src,file)),size=packed.readUInt32LE(12)
-  const g=JSON.parse(packed.toString('utf8',20,20+size)),data=packed.subarray(28+size)
+  const g=JSON.parse(packed.toString('utf8',20,20+size))
+  let data=packed.subarray(28+size)
   function access(id){
     const a=g.accessors[id],v=g.bufferViews[a.bufferView],w={VEC3:3,VEC4:4}[a.type]
     if(a.componentType!==5126 || !w || v.byteStride && v.byteStride!==4*w)throw Error('Unsupported accessor')
@@ -90,13 +109,16 @@ function rebuild(file){
     if(n.mesh!==undefined){mesh(n.mesh,[0,0,0],[0,0,0],true);continue}
     const origin=n.translation.slice(),[x,z]=move(origin[0],origin[2])
     n.translation=[x,origin[1],z]
-    for(const childId of n.children){
+    for(const childId of [...n.children]){
       const child=g.nodes[childId],attrs=child.extensions?.EXT_mesh_gpu_instancing?.attributes
       if(!attrs){mesh(child.mesh,origin,n.translation,false);continue}
       const xyz=access(attrs.TRANSLATION),rot=access(attrs.ROTATION),scale=access(attrs.SCALE)
       const rail=['Guardrail','QuayRail'].includes(g.meshes[child.mesh].name)
+      const chevrons=sourceVersion===3 && g.meshes[child.mesh].name==='Chevron'
+      const keep=[]
       for(let j=0,k=0;j<xyz.length;j+=3,k+=4){
         const wx=xyz[j]+origin[0],wz=xyz[j+2]+origin[2]
+        if(chevrons && !replacesChevron(old[Math.round(project(wx,wz))][0]))keep.push(j/3)
         let [xx,zz,d]=move(wx,wz)
         const [qx,qy,qz,qw]=rot.subarray(k,k+4)
         if(rail){
@@ -108,12 +130,22 @@ function rebuild(file){
         rot.set([cs*qx+sn*qz,cs*qy+sn*qw,cs*qz-sn*qx,cs*qw-sn*qy],k)
         xyz[j]=xx-x;xyz[j+2]=zz-z
       }
-      bounds(attrs.TRANSLATION,xyz)
+      if(chevrons && keep.length!==xyz.length/3){
+        if(!keep.length){n.children=n.children.filter(id=>id!==childId);continue}
+        for(const [id,array,width] of [[attrs.TRANSLATION,xyz,3],[attrs.ROTATION,rot,4],[attrs.SCALE,scale,3]]){
+          keep.forEach((index,i)=>array.copyWithin(i*width,index*width,(index+1)*width))
+          g.accessors[id].count=keep.length
+          delete g.accessors[id].min;delete g.accessors[id].max
+        }
+      }
+      bounds(attrs.TRANSLATION,access(attrs.TRANSLATION))
     }
   }
+  if(sourceVersion===3 && file==='coastal.glb')data=addTurnBoards(g,data,rows)
   const json=Buffer.from(JSON.stringify(g)),pad=Buffer.alloc(Math.ceil(json.length/4)*4,32);json.copy(pad)
   const head=Buffer.from(packed.subarray(0,20));head.writeUInt32LE(28+pad.length+data.length,8);head.writeUInt32LE(pad.length,12)
-  fs.writeFileSync(path.join(dest,file),Buffer.concat([head,pad,packed.subarray(20+size,28+size),data]))
+  const binHeader=Buffer.from(packed.subarray(20+size,28+size));binHeader.writeUInt32LE(data.length,0)
+  fs.writeFileSync(path.join(dest,file),Buffer.concat([head,pad,binHeader,data]))
 }
 fs.mkdirSync(path.join(dest,'route'),{recursive:true})
 rebuild('coastal.glb');rebuild('route/review-surface.glb')
@@ -130,4 +162,4 @@ for(let i=0;i<rows.length-1;i++){
 }
 for(const seg of segments){if(seg.kind==='arc')seg.R=(seg.end-seg.start)/Math.abs(seg.angle*rad);delete seg.direction}
 const end=rows.at(-1),displacement=Math.hypot(end[1]-rows[0][1],end[3]-rows[0][3])
-fs.writeFileSync(path.join(dest,'route/survey.json'),JSON.stringify({...survey,version:3,rows,segments,displacement}))
+fs.writeFileSync(path.join(dest,'route/survey.json'),JSON.stringify({...survey,version:sourceVersion+1,rows,segments,displacement}))

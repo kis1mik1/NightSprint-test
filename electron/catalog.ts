@@ -3,7 +3,8 @@ export const downtown = {id:'downtown-sprint-v1',name:'Ночной кварта
 export const town04={id:'town04-mountain-interchange-sprint-v1',name:'Town04 · Развязка',checkpoints:25}
 export const coastalV1={id:'coastal-sprint-v1',name:'Coastal · первая версия'}
 export const coastalV2={id:'coastal-sprint-v2',name:'Coastal · версия 2'}
-export const track={id:'coastal-sprint-v3',name:'Coastal · Береговой спринт',checkpoints:25}
+export const coastalV3={id:'coastal-sprint-v3',name:'Coastal · версия 3'}
+export const track={id:'coastal-sprint-v4',name:'Coastal · Береговой спринт',checkpoints:25}
 const wheels = ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']
 export const cars = [
   { id:'midengine', name:'Среднемоторный суперкар', body:'Mid-engine Supercar', file:'assets/cars/mid-engine-supercar.glb', batch:true,
