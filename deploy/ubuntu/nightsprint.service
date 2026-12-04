@@ -1,0 +1,23 @@
+[Unit]
+Description=NightSprint race API
+After=network.target
+
+[Service]
+User=nightsprint
+Group=nightsprint
+WorkingDirectory=/opt/nightsprint
+ExecStart=/opt/nightsprint-node/bin/node /opt/nightsprint/server/index.js
+Environment=HOST=127.0.0.1 PORT=39710 DB_PATH=/var/lib/nightsprint/sprint.sqlite
+Environment=CORS_ORIGINS=sprint://game
+Restart=on-failure
+RestartSec=3
+StateDirectory=nightsprint
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

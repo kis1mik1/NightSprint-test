@@ -1,3 +1,5 @@
-# Дополнительные материалы
+Город и дорога — Downtown City Kit, Greanapple Games. Геометрия подготовлена Work, физическая сетка извлечена из дорожных треугольников. Оригинальные условия включены в city-license.txt. [Источник](https://greanapple.itch.io/downtown-city-kit)
+
+Купе 90-х, среднемоторный суперкар, бетонный паркинг и стартовый портал — Innerscene, CC0. Изменены привязки колёс, оси, размещение и масштаб, в игре назначены раскраски. [Купе](https://www.innerscene.com/tools/library/3d-parts/generic-1990s-japanese-style-sports-coupe-ace64592) · [Суперкар](https://www.innerscene.com/tools/library/3d-parts/generic-mid-engine-supercar-73f252c5) · [Паркинг](https://www.innerscene.com/tools/library/3d-parts/parking-garage-e07ed081) · [Портал](https://www.innerscene.com/tools/library/3d-parts/start-finish-gantry-with-light-panel-no-text-74f1ce8a)
 
 Карты покрытия Road014A — ambientCG, CC0. Потолочные светильники — Ulan Cabanilla / Poly Haven, CC0. Бетонный блок и вывеска — Grab3D, CC0. [Дорога](https://ambientcg.com/a/Road014A) · [Светильники](https://www.innerscene.com/tools/library/3d-parts/fluorescent-strip-lights-9111eb85) · [Блок](https://grab3d.com/models/city/jersey-barrier/) · [Вывеска](https://grab3d.com/models/city/neon-sign/)

@@ -1,0 +1,8 @@
+# NightSprint · Ресурсы первого этапа
+
+- **Selva Hypercar concept (2019)** — Max Hordin. [Исходная модель](https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Подготовлены две редакции геометрии, точки вращения колёс, медное покрытие и оптика.
+- **Car Concept**, в NightSprint — Vector RS. Исходная геометрия Unity Fan, модель и текстуры Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH. [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Для игры адаптированы геометрия, материалы, оптика, узлы руления и колёс. Уточнены контуры бамперов. Добавлены антикрыло, диффузор, выпускные жалюзи и задние световые полосы.
+- **Гараж** — [Rooftop Night](https://polyhaven.com/a/rooftop_night), [Street Lamp 01](https://polyhaven.com/a/street_lamp_01), [Shanghai Bund](https://polyhaven.com/a/shanghai_bund) и [Concrete Road Barrier](https://polyhaven.com/a/concrete_road_barrier) от Poly Haven, [CC0](https://polyhaven.com/license). Контейнер tevy.dev, CC0 по метаданным GLB. [Asphalt025C](https://ambientcg.com/a/Asphalt025C) от Lennart Demes, ambientCG, CC0. Для игры карты уменьшены до 1024 px.
+- **Портовый фон** — локальная иллюстрация начального экрана. В исходники для распространения не включена. Панорама гаража Shanghai Bund имеет отдельное происхождение и лицензию CC0. **After Hours** — оригинальная инструментальная петля NightSprint.
+
+Three.js используется по MIT. Данные освещения LTC — Eric Heitz, Jonathan Dupuy, Stephen Hill и David Neubelt. Тексты лицензий приложены в этой папке.

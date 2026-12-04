@@ -5,7 +5,10 @@
     "moduleResolution": "Node",
     "strict": true,
     "skipLibCheck": true,
-    "outDir": "../dist-electron"
+    "outDir": "../dist-electron",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "rootDir": ".."
   },
   "include": ["*.ts", "*.cts"]
 }

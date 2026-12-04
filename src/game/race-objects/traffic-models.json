@@ -1,0 +1,80 @@
+[
+  {
+    "id": "city-taxi",
+    "width": 1.74707,
+    "height": 1.72543,
+    "length": 4.70042,
+    "centerX": 0,
+    "floor": 0,
+    "centerZ": 0.00271,
+    "frontX": 0.715,
+    "rearX": 0.715,
+    "frontZ": -1.48479,
+    "rearZ": 1.19521,
+    "frontRadius": 0.305,
+    "rearRadius": 0.305
+  },
+  {
+    "id": "hatchback",
+    "width": 2.03,
+    "height": 1.46512,
+    "length": 4.09936,
+    "centerX": 0,
+    "floor": 0,
+    "centerZ": -0.00032,
+    "frontX": 0.77,
+    "rearX": 0.77,
+    "frontZ": -1.22032,
+    "rearZ": 1.37968,
+    "frontRadius": 0.316,
+    "rearRadius": 0.316
+  },
+  {
+    "id": "pickup-truck",
+    "width": 2.21,
+    "height": 1.82002,
+    "length": 5.29997,
+    "centerX": 0,
+    "floor": 0,
+    "centerZ": -0.00001,
+    "frontX": 0.8,
+    "rearX": 0.8,
+    "frontZ": -1.73001,
+    "rearZ": 1.46999,
+    "frontRadius": 0.39,
+    "rearRadius": 0.39
+  },
+  {
+    "id": "delivery-van",
+    "width": 2.45501,
+    "height": 2.55011,
+    "length": 5.94766,
+    "centerX": 0,
+    "floor": 0,
+    "centerZ": -0.00117,
+    "frontX": 0.855,
+    "rearX": 0.855,
+    "frontZ": -2.00617,
+    "rearZ": 1.65383,
+    "frontRadius": 0.352,
+    "rearRadius": 0.352
+  },
+  {
+    "id": "delineator-post",
+    "width": 0.11496,
+    "height": 1.11843,
+    "length": 0.10554,
+    "centerX": 0,
+    "floor": -0.12,
+    "centerZ": -0.05025
+  },
+  {
+    "id": "blue-wooden-sawhorse-barrier",
+    "width": 2.44,
+    "height": 1.1242,
+    "length": 0.54062,
+    "centerX": 0,
+    "floor": -0.01425,
+    "centerZ": -0.55
+  }
+]

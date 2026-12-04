@@ -1,14 +1,14 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {lookup,type Selection} from '../../electron/catalog'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { lookup, cars, type Selection } from '../../shared/catalog'
 export function radialLight() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96
   const context = canvas.getContext('2d')!
   const falloff = context.createRadialGradient(48, 48, 0, 48, 48, 47)
   falloff.addColorStop(0, '#fff')
-  falloff.addColorStop(.44, '#ffffff86')
+  falloff.addColorStop(0.44, '#ffffff86')
   falloff.addColorStop(1, '#ffffff00')
   context.fillStyle = falloff
   context.fillRect(0, 0, 96, 96)
@@ -17,7 +17,11 @@ export function radialLight() {
 
 export function contactShadow(width: number, length: number) {
   const material = new T.MeshBasicMaterial({
-    color: 0x020307, map: radialLight(), transparent: true, opacity: .8, depthWrite: false
+    color: 0x020307,
+    map: radialLight(),
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false
   })
   const geometry = new T.PlaneGeometry(width, length).rotateX(-Math.PI / 2)
   const shadow = new T.Mesh(geometry, material)
@@ -25,19 +29,28 @@ export function contactShadow(width: number, length: number) {
   return shadow
 }
 
-function batchParts(owner: T.Object3D, skip: ReadonlySet<T.Object3D>) {
+export function batchParts(owner: T.Object3D, skip: ReadonlySet<T.Object3D>) {
   owner.updateWorldMatrix(true, true)
   const inverse = new T.Matrix4().copy(owner.matrixWorld).invert()
   const batches = new Map<T.Material, Map<string, T.Mesh[]>>()
   function visit(node: T.Object3D) {
     if (node !== owner && skip.has(node)) return
-    if (node instanceof T.Mesh && !Array.isArray(node.material) && !node.material.transparent) {
+    if (
+      node instanceof T.Mesh &&
+      node.visible &&
+      !Array.isArray(node.material) &&
+      !node.material.transparent
+    ) {
       const byLayout = batches.get(node.material) ?? new Map<string, T.Mesh[]>()
-      const layout = (node.geometry.index ? 'i:' : 'n:') + Object.keys(node.geometry.attributes).sort()
-        .map(key => {
-          const attr = node.geometry.attributes[key]
-          return key + attr.itemSize + attr.array.constructor.name + attr.normalized
-        }).join(',')
+      const layout =
+        (node.geometry.index ? 'i:' : 'n:') +
+        Object.keys(node.geometry.attributes)
+          .sort()
+          .map((key) => {
+            const attr = node.geometry.attributes[key]
+            return key + attr.itemSize + attr.array.constructor.name + attr.normalized
+          })
+          .join(',')
       const parts = byLayout.get(layout) ?? []
       parts.push(node)
       byLayout.set(layout, parts)
@@ -46,101 +59,202 @@ function batchParts(owner: T.Object3D, skip: ReadonlySet<T.Object3D>) {
     node.children.forEach(visit)
   }
   visit(owner)
-  for (const [material, layouts] of batches) for (const parts of layouts.values()) {
-    if (parts.length < 2) continue
-    const pieces = parts.map(part => part.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, part.matrixWorld)))
-    const merged = mergeGeometries(pieces)
-    pieces.forEach(piece => piece.dispose())
-    if (!merged) continue
-    owner.add(new T.Mesh(merged, material))
-    parts.forEach(part => { part.removeFromParent(); part.geometry.dispose() })
-  }
-}
-function paintMap(color:string,motif:string){
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512
-  const c=canvas.getContext('2d')!
-  c.fillStyle=color;c.fillRect(0,0,1024,512)
-  if(motif==='sakura'){
-    c.strokeStyle='#50364a';c.lineWidth=7;c.lineCap='round'
-    c.beginPath();c.moveTo(160,370);c.bezierCurveTo(450,360,540,170,890,154);c.stroke()
-    for(let i=0;i<32;i++){
-      const x=215+i*19, y=350-190*i/32+Math.sin(i*2.35)*30
-      c.strokeStyle='#563246';c.lineWidth=2;c.beginPath();c.moveTo(x-16,y+18);c.lineTo(x,y);c.stroke()
-      for(let j=0;j<5;j++){const a=j*Math.PI*2/5
-        c.fillStyle=i%3?'#ed7398':'#ffb8cf';c.beginPath();c.ellipse(x+Math.cos(a)*7,y+Math.sin(a)*7,8,4.7,a,0,Math.PI*2);c.fill()}
-      c.fillStyle='#ffdea2';c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill()
+  for (const [material, layouts] of batches)
+    for (const parts of layouts.values()) {
+      if (parts.length < 2) continue
+      const pieces = parts.map((part) =>
+        part.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, part.matrixWorld))
+      )
+      const merged = mergeGeometries(pieces)
+      pieces.forEach((piece) => piece.dispose())
+      if (!merged) continue
+      owner.add(new T.Mesh(merged, material))
+      parts.forEach((part) => {
+        part.removeFromParent()
+        part.geometry.dispose()
+      })
     }
-  }else{
-    for(let i=0;i<6;i++){c.strokeStyle=i%2?'#96b5d4':'#e0e8f4';c.lineWidth=i===2?11:4
-      c.beginPath();c.moveTo(60,350+i*7);c.bezierCurveTo(360,308+i*8,460,100+i*9,650,245+i*4);c.quadraticCurveTo(770,325+i*6,995,170+i*7);c.stroke()}
-  }
-  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;return tex
 }
-export function disposeArt(root:T.Object3D){
-  const materials=new Set<T.Material>(),textures=new Set<T.Texture>(),geometry=new Set<T.BufferGeometry>()
-  root.traverse(o=>{if(o instanceof T.Mesh){geometry.add(o.geometry);for(const m of ([] as T.Material[]).concat(o.material))materials.add(m)}})
-  for(const m of materials){for(const v of Object.values(m))if(v instanceof T.Texture)textures.add(v);m.dispose()}
-  for(const g of geometry)g.dispose()
-  for(const t of textures){t.dispose();if(t.image instanceof ImageBitmap)t.image.close()}
-}
-export async function loadCar(selection:Selection){
-  const {model,finish}=lookup(selection)
-  const root=(await new GLTFLoader().loadAsync(new URL(model.file,document.baseURI).href)).scene
-  root.rotation.y=model.yaw;root.scale.setScalar(model.scale);root.updateMatrixWorld(true)
-  const bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3())
-  const map=model.paintMaterials.length ? paintMap(finish.color,model.motif) : null
-  if(map)map.channel=1
-  const finishes=new Map<T.Material,T.MeshPhysicalMaterial>()
-  const rearLamps=new Set<T.MeshStandardMaterial>()
-  const point=new T.Vector3()
-  root.traverse(obj=>{
-    if(!(obj instanceof T.Mesh))return
-    obj.castShadow=true;obj.receiveShadow=true
-    const mats:T.MeshStandardMaterial[]=[].concat(obj.material)
-    for(const m of mats)if(m.name==='redlens'){m.emissive.set(0xfb1828);m.emissiveIntensity=.9;rearLamps.add(m)}
-    for(const m of mats)if(/glass|windshield/i.test(m.name))m.roughness=Math.min(.18,Math.max(.085,m.roughness))
-    if(!mats.some(m=>model.paintMaterials.includes(m.name)))return
-    const pos=obj.geometry.attributes.position,uv=new Float32Array(pos.count*2)
-    for(let i=0;i<pos.count;i++){
-      point.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld)
-      uv[2*i]=(point.z-bounds.min.z)/size.z
-      uv[2*i+1]=(point.y-bounds.min.y)/size.y
+export function disposeArt(root: T.Object3D) {
+  const materials = new Set<T.Material>(),
+    textures = new Set<T.Texture>(),
+    geometry = new Set<T.BufferGeometry>()
+  root.traverse((o) => {
+    if (o instanceof T.Mesh) {
+      geometry.add(o.geometry)
+      for (const m of ([] as T.Material[]).concat(o.material)) materials.add(m)
     }
-    obj.geometry.setAttribute('uv1',new T.BufferAttribute(uv,2))
-    const assigned=mats.map(m=>{
-      if(!model.paintMaterials.includes(m.name))return m
-      let finish=finishes.get(m)
-      if(!finish){
-        finish=new T.MeshPhysicalMaterial()
-        T.MeshStandardMaterial.prototype.copy.call(finish,m)
-        finish.defines={STANDARD:'',PHYSICAL:''}
-        finish.color.set(0xffffff);finish.map=map;finish.metalness=.53;finish.roughness=.32
-        finish.clearcoat=.84;finish.clearcoatRoughness=.19
-        finishes.set(m,finish)
-      }
-      return finish
-    })
-    obj.material=Array.isArray(obj.material)?assigned:assigned[0]
   })
-  for(const old of finishes.keys())old.dispose()
-  const wheels=model.wheels.map(n=>root.getObjectByName(n)!),steering=model.steering.map(n=>root.getObjectByName(n)!)
-  if([...wheels,...steering].some(node=>!node)){disposeArt(root);throw Error('Не найдены узлы колёс')}
-  if(model.batch){
-    batchParts(root,new Set(wheels))
-    for(const wheel of wheels)batchParts(wheel,new Set())
-    root.traverse(obj=>{if(obj instanceof T.Mesh){obj.castShadow=true;obj.receiveShadow=true}})
+  for (const m of materials) {
+    for (const v of Object.values(m)) if (v instanceof T.Texture) textures.add(v)
+    m.dispose()
   }
-  const restY=wheels.map((wheel,i)=>(i<2?steering[i]:wheel).position.y)
-  return {root,pose(vehicle:import('./vehicle').Vehicle,alpha:number){
-    const controller=vehicle.controller
-    const braking=controller.wheelInfos.some(w=>w.brake>0)
-    rearLamps.forEach(m=>{m.emissiveIntensity=braking?3:.9})
-    controller.wheelInfos.forEach((w,i)=>{
-      const prev=vehicle.priorWheels[i]
-      wheels[i].rotation.x=-T.MathUtils.lerp(prev.rotation,w.rotation,alpha)
-      if(i<2)steering[i].rotation.y=T.MathUtils.lerp(prev.steer,w.steering,alpha)
-      const mount=i<2?steering[i]:wheels[i]
-      mount.position.y=restY[i]+(0.22336-T.MathUtils.lerp(prev.length,w.suspensionLength,alpha))/model.scale
+  for (const g of geometry) g.dispose()
+  for (const t of textures) {
+    t.dispose()
+    if (t.image instanceof ImageBitmap) t.image.close()
+  }
+}
+function shapeVectorBody(root: T.Object3D, wheels: T.Object3D[]) {
+  root.updateMatrixWorld(true)
+  const point = new T.Vector3(),
+    inverse = new T.Matrix4(),
+    axles = new Set(wheels)
+  function shape(node: T.Object3D) {
+    if (axles.has(node)) return
+    if (node instanceof T.Mesh) {
+      const positions = node.geometry.attributes.position
+      inverse.copy(node.matrixWorld).invert()
+      for (let i = 0; i < positions.count; i++) {
+        point.fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld)
+        const tail = T.MathUtils.smoothstep(point.z, 1.54, 2.05)
+        const nose = T.MathUtils.smoothstep(-point.z, 1.62, 2.31)
+        const shoulders = Math.min(1, Math.abs(point.x) / 1.16) ** 2
+        point.x *= 1 - 0.115 * tail - 0.07 * nose
+        point.z += shoulders * (0.1 * nose - 0.1 * tail)
+        point.applyMatrix4(inverse)
+        positions.setXYZ(i, point.x, point.y, point.z)
+      }
+      positions.needsUpdate = true
+      node.geometry.computeBoundingBox()
+      node.geometry.computeBoundingSphere()
+    }
+    node.children.forEach(shape)
+  }
+  shape(root)
+}
+
+function vectorPanels(material: T.MeshStandardMaterial) {
+  material.color.lerp(new T.Color(0x899eaa), 0.24)
+  material.roughness = Math.max(material.roughness, 0.35)
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec3 bodyPoint;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n bodyPoint=position;')
+    shader.fragmentShader =
+      'varying vec3 bodyPoint;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
+      #include <color_fragment>
+      float side=abs(bodyPoint.x);
+      float diffuserHeight=.60-.17*smoothstep(.57,1.04,side);
+      float diffuser=smoothstep(1.72,1.98,bodyPoint.z)*
+        (1.-smoothstep(diffuserHeight-.03,diffuserHeight+.02,bodyPoint.y));
+      float fascia=smoothstep(1.90,2.21,-bodyPoint.z);
+      float lowerGrille=1.-smoothstep(.2,.36,bodyPoint.y);
+      float noseScoop=(1.-smoothstep(.75,.9,side))*lowerGrille*fascia;
+      float blackTrim=max(diffuser,noseScoop);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.018,.024),blackTrim*.94);
+      `
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
+      #include <roughnessmap_fragment>
+      roughnessFactor=mix(roughnessFactor,.59,blackTrim);
+      `
+        )
+  }
+}
+
+type CarModel = (typeof cars)[number]
+export type ModelCache = Map<string, Promise<T.Group>>
+async function loadBody(model: CarModel, showroom: boolean) {
+  const root = (
+    await new GLTFLoader().loadAsync(new URL(showroom ? model.showroom : model.file, document.baseURI).href)
+  ).scene
+  const styled = new Set<T.MeshStandardMaterial>()
+  root.traverse((obj) => {
+    if (!(obj instanceof T.Mesh)) return
+    const materials: T.MeshStandardMaterial[] = [].concat(obj.material)
+    if (materials.some((material) => /licenseplate|^license$/i.test(material.name))) {
+      obj.visible = false
+      return
+    }
+    obj.castShadow = true
+    obj.receiveShadow = true
+    for (const material of materials) {
+      if (material.name === 'redlens') {
+        material.emissive.set(0xfb1828)
+        material.emissiveIntensity = 0.9
+      }
+      if (model.id === 'vector-rs' && /^Paint [12] /.test(material.name) && !styled.has(material)) {
+        vectorPanels(material)
+        styled.add(material)
+      }
+    }
+  })
+  const wheels = model.wheels.map((n) => root.getObjectByName(n)!),
+    steering = model.steering.map((n) => root.getObjectByName(n)!)
+  if ([...wheels, ...steering].some((node) => !node)) {
+    disposeArt(root)
+    throw Error('Не найдены узлы колёс')
+  }
+  if (model.id === 'vector-rs') shapeVectorBody(root, [...wheels, ...steering])
+  if (model.batch) {
+    batchParts(root, new Set([...wheels, ...steering]))
+    for (const pivot of steering) batchParts(pivot, new Set(wheels))
+    for (const wheel of wheels) batchParts(wheel, new Set())
+    root.traverse((obj) => {
+      if (obj instanceof T.Mesh && obj.visible) {
+        obj.castShadow = true
+        obj.receiveShadow = true
+      }
     })
-  }}
+  }
+  return root
+}
+export async function loadCar(selection: Selection, showroom = false, paint?: string, cache?: ModelCache) {
+  const { model } = lookup(selection)
+  const pending = cache?.get(model.id) ?? loadBody(model, showroom)
+  cache?.set(model.id, pending)
+  const template = await pending,
+    root = cache ? template.clone(true) : template
+  const rearLamps = new Set<T.MeshStandardMaterial>(),
+    copies = new Map<T.Material, T.MeshStandardMaterial>()
+  function finish(m: T.MeshStandardMaterial) {
+    const lens = m.name === 'redlens'
+    if (!lens && !(paint && /^(paint|Paint 1 Carmine)$/i.test(m.name))) return m
+    let copy = copies.get(m)
+    if (!copy) {
+      copy = cache ? m.clone() : m
+      copy.onBeforeCompile = m.onBeforeCompile
+      copy.customProgramCacheKey = m.customProgramCacheKey
+      if (lens) rearLamps.add(copy)
+      else if (paint) copy.color.set(paint)
+      copies.set(m, copy)
+    }
+    return copy
+  }
+  root.traverse((obj) => {
+    if (obj instanceof T.Mesh)
+      obj.material = Array.isArray(obj.material) ? obj.material.map(finish) : finish(obj.material)
+  })
+  const wheels = model.wheels.map((n) => root.getObjectByName(n)!),
+    steering = model.steering.map((n) => root.getObjectByName(n)!)
+  const restY = wheels.map((wheel, i) => (i < 2 ? steering[i] : wheel).position.y)
+  return {
+    root,
+    roll(distance: number) {
+      wheels.forEach((wheel, i) => {
+        wheel.rotation.x = -distance / (i < 2 ? model.physics.frontRadius : model.physics.rearRadius)
+      })
+    },
+    pose(vehicle: import('./vehicle').Vehicle, alpha: number) {
+      const controller = vehicle.controller
+      const braking = controller.wheelInfos.some((w) => w.brake > 0)
+      rearLamps.forEach((m) => {
+        m.emissiveIntensity = braking ? 3 : 0.9
+      })
+      controller.wheelInfos.forEach((w, i) => {
+        const prev = vehicle.priorWheels[i]
+        wheels[i].rotation.x = -T.MathUtils.lerp(prev.rotation, w.rotation, alpha)
+        if (i < 2) steering[i].rotation.y = T.MathUtils.lerp(prev.steer, w.steering, alpha)
+        const mount = i < 2 ? steering[i] : wheels[i]
+        mount.position.y = restY[i] + (0.22336 - T.MathUtils.lerp(prev.length, w.suspensionLength, alpha))
+      })
+    }
+  }
 }
