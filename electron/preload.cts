@@ -1,9 +1,15 @@
-import {contextBridge, ipcRenderer} from 'electron'
-contextBridge.exposeInMainWorld('sprint', {
-  auth:(...args:unknown[])=>ipcRenderer.invoke('auth',...args),
-  logout:()=>ipcRenderer.invoke('logout'),
-  select:(selection:unknown)=>ipcRenderer.invoke('select',selection),
-  start:()=>ipcRenderer.invoke('start'),
-  finish:(...args:unknown[])=>ipcRenderer.invoke('finish',...args),
-  standings:(track?:string)=>ipcRenderer.invoke('standings',track)
-})
+import { contextBridge, ipcRenderer } from 'electron'
+import type { DesktopAPI } from '../shared/desktop-api.js'
+
+const desktop: DesktopAPI = {
+  auth: (...args) => ipcRenderer.invoke('auth', ...args),
+  logout: () => ipcRenderer.invoke('logout'),
+  select: (selection) => ipcRenderer.invoke('select', selection),
+  available: () => ipcRenderer.invoke('available'),
+  timing: (...args) => ipcRenderer.invoke('timing', ...args),
+  start: (difficulty) => ipcRenderer.invoke('start', difficulty),
+  finish: (...args) => ipcRenderer.invoke('finish', ...args),
+  standings: (...args) => ipcRenderer.invoke('standings', ...args)
+}
+
+contextBridge.exposeInMainWorld('sprint', desktop)

@@ -1,0 +1,7 @@
+*.pdf binary
+*.glb binary
+*.hdr binary
+*.exr binary
+# Preserve upstream formatting of bundled licence notices.
+public/licenses/**/*.txt -whitespace
+public/licenses/*.txt -whitespace

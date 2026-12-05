@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "dist-electron/main.js",
+  "main": "dist-electron/electron/main.js",
   "scripts": {
-    "build": "vue-tsc -p tsconfig.json && tsc -p electron/tsconfig.json && node -e \"require('node:fs').copyFileSync('electron/runtime-package.json','dist-electron/package.json')\" && vite build",
+    "build": "vue-tsc -p tsconfig.json && npm run build:desktop && vite build",
     "start": "npm run build && electron .",
-    "package:mac": "npm run build && electron-builder --mac dir -c.electronDist=node_modules/electron/dist --publish never",
-    "package:win": "npm run build && electron-builder --win portable --x64 --publish never"
+    "package:mac": "npm run build && electron-builder --mac dir --publish never",
+    "package:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "build:server": "tsc -p server/tsconfig.json",
+    "test:server": "npm run build:desktop && npm run build:server && node --test dist-server/server/*.test.js",
+    "package:server": "npm run build:server && python3 scripts/package-server.py",
+    "build:desktop": "tsc -p electron/tsconfig.json && node scripts/service-config.cjs",
+    "test": "npm run test:server && node scripts/check-race-systems.cjs",
+    "format:check": "prettier --check shared electron server \"src/game/**/*.{ts,js,mjs,mts}\" src/main.ts src/settings.ts vite.config.ts \"scripts/*.{cjs,mjs}\""
   },
   "dependencies": {
     "cannon-es": "0.20.0",
@@ -19,8 +25,9 @@
     "@types/node": "24.19.4",
     "@types/three": "0.187.0",
     "@vitejs/plugin-vue": "6.0.11",
-    "electron": "45.5.0",
-    "electron-builder": "26.18.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.1",
+    "prettier": "3.6.2",
     "typescript": "5.9.3",
     "vite": "8.4.0",
     "vue-tsc": "3.3.14"
