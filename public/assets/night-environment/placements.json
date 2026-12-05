@@ -1,0 +1,586 @@
+[
+  {
+    "s": 290,
+    "right": 17,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 0
+  },
+  {
+    "s": 302,
+    "right": 42,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "corner"
+  },
+  {
+    "s": 314,
+    "right": 13,
+    "height": 0.109,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 326,
+    "right": 66,
+    "height": 0.101,
+    "yaw": 0,
+    "scale": 1,
+    "model": "tower"
+  },
+  {
+    "s": 338,
+    "right": 34,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "office"
+  },
+  {
+    "s": 602,
+    "right": -36,
+    "height": 0.101,
+    "yaw": 90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 0
+  },
+  {
+    "s": 614,
+    "right": -47,
+    "height": 0.101,
+    "yaw": 0,
+    "scale": 1,
+    "model": "corner"
+  },
+  {
+    "s": 626,
+    "right": 20,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 655,
+    "right": 66,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "tower"
+  },
+  {
+    "s": 650,
+    "right": 34,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "office"
+  },
+  {
+    "s": 1095,
+    "right": 36,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 0
+  },
+  {
+    "s": 1107,
+    "right": 42,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "corner"
+  },
+  {
+    "s": 1119,
+    "right": 13,
+    "height": 0.109,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 1131,
+    "right": -66,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "tower"
+  },
+  {
+    "s": 1143,
+    "right": -34,
+    "height": 0.1,
+    "yaw": 90,
+    "scale": 1,
+    "model": "office"
+  },
+  {
+    "s": 1655,
+    "right": -36,
+    "height": 0.1,
+    "yaw": 90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 0
+  },
+  {
+    "s": 1667,
+    "right": 42,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "corner"
+  },
+  {
+    "s": 1679,
+    "right": 13,
+    "height": 0.109,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 1722,
+    "right": -66,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "tower"
+  },
+  {
+    "s": 1703,
+    "right": 34,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "office"
+  },
+  {
+    "s": 2035,
+    "right": 36,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 0
+  },
+  {
+    "s": 2047,
+    "right": -42,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "corner"
+  },
+  {
+    "s": 2059,
+    "right": 13,
+    "height": 0.109,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 2063,
+    "right": -66,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 1,
+    "model": "tower"
+  },
+  {
+    "s": 2083,
+    "right": -34,
+    "height": 0.1,
+    "yaw": 90,
+    "scale": 1,
+    "model": "office"
+  },
+  {
+    "s": 2685,
+    "right": 65,
+    "height": 1.099,
+    "yaw": 0,
+    "scale": 0.87,
+    "model": "tower"
+  },
+  {
+    "s": 2697,
+    "right": -27,
+    "height": 0.017,
+    "yaw": 0,
+    "scale": 0.61,
+    "model": "poplar"
+  },
+  {
+    "s": 2709,
+    "right": 32,
+    "height": 0.229,
+    "yaw": 0,
+    "scale": 0.59,
+    "model": "poplar"
+  },
+  {
+    "s": 2721,
+    "right": -43,
+    "height": 0.728,
+    "yaw": 0,
+    "scale": 0.9,
+    "model": "corner"
+  },
+  {
+    "s": 3477,
+    "right": -97,
+    "height": 4.978,
+    "yaw": 0,
+    "scale": 0.87,
+    "model": "tower"
+  },
+  {
+    "s": 3497,
+    "right": -27,
+    "height": 0.242,
+    "yaw": 0,
+    "scale": 0.61,
+    "model": "poplar"
+  },
+  {
+    "s": 3509,
+    "right": 32,
+    "height": 0.516,
+    "yaw": 0,
+    "scale": 0.59,
+    "model": "poplar"
+  },
+  {
+    "s": 3521,
+    "right": -43,
+    "height": 1.079,
+    "yaw": 0,
+    "scale": 0.9,
+    "model": "corner"
+  },
+  {
+    "s": 4315,
+    "right": 65,
+    "height": 0.979,
+    "yaw": 0,
+    "scale": 0.87,
+    "model": "tower"
+  },
+  {
+    "s": 4327,
+    "right": -27,
+    "height": -0.006,
+    "yaw": 0,
+    "scale": 0.61,
+    "model": "poplar"
+  },
+  {
+    "s": 4339,
+    "right": 32,
+    "height": 0.19,
+    "yaw": 0,
+    "scale": 0.59,
+    "model": "poplar"
+  },
+  {
+    "s": 4351,
+    "right": -43,
+    "height": 0.654,
+    "yaw": 0,
+    "scale": 0.9,
+    "model": "corner"
+  },
+  {
+    "s": 5277,
+    "right": -65,
+    "height": 0.695,
+    "yaw": 0,
+    "scale": 0.87,
+    "model": "tower"
+  },
+  {
+    "s": 5297,
+    "right": -27,
+    "height": -0.102,
+    "yaw": 0,
+    "scale": 0.61,
+    "model": "poplar"
+  },
+  {
+    "s": 5309,
+    "right": 32,
+    "height": -0.031,
+    "yaw": 0,
+    "scale": 0.59,
+    "model": "poplar"
+  },
+  {
+    "s": 5321,
+    "right": 43,
+    "height": 0.126,
+    "yaw": 0,
+    "scale": 0.9,
+    "model": "corner"
+  },
+  {
+    "s": 6045,
+    "right": 65,
+    "height": 2.304,
+    "yaw": 0,
+    "scale": 0.87,
+    "model": "tower"
+  },
+  {
+    "s": 6057,
+    "right": -27,
+    "height": 0.218,
+    "yaw": 0,
+    "scale": 0.61,
+    "model": "poplar"
+  },
+  {
+    "s": 6069,
+    "right": 32,
+    "height": 0.556,
+    "yaw": 0,
+    "scale": 0.59,
+    "model": "poplar"
+  },
+  {
+    "s": 6081,
+    "right": 65,
+    "height": 2.775,
+    "yaw": 0,
+    "scale": 0.9,
+    "model": "corner"
+  },
+  {
+    "s": 6910,
+    "right": -50,
+    "height": 4.856,
+    "yaw": 0,
+    "scale": 0.55,
+    "model": "poplar"
+  },
+  {
+    "s": 6922,
+    "right": -43,
+    "height": 3.644,
+    "yaw": 0,
+    "scale": 0.69,
+    "model": "poplar"
+  },
+  {
+    "s": 7597,
+    "right": -50,
+    "height": 3.413,
+    "yaw": 0,
+    "scale": 0.55,
+    "model": "poplar"
+  },
+  {
+    "s": 7609,
+    "right": -53,
+    "height": 3.577,
+    "yaw": 0,
+    "scale": 0.69,
+    "model": "poplar"
+  },
+  {
+    "s": 8238,
+    "right": -59,
+    "height": 4.85,
+    "yaw": 0,
+    "scale": 0.62,
+    "model": "trees"
+  },
+  {
+    "s": 8215,
+    "right": -50,
+    "height": 4.986,
+    "yaw": 0,
+    "scale": 0.55,
+    "model": "poplar"
+  },
+  {
+    "s": 8219,
+    "right": -43,
+    "height": 4.442,
+    "yaw": 0,
+    "scale": 0.69,
+    "model": "poplar"
+  },
+  {
+    "s": 8274,
+    "right": -72,
+    "height": 4.404,
+    "yaw": 0,
+    "scale": 0.6,
+    "model": "trees"
+  },
+  {
+    "s": 8847,
+    "right": -18,
+    "height": 1.592,
+    "yaw": 0,
+    "scale": 0.55,
+    "model": "poplar"
+  },
+  {
+    "s": 8851,
+    "right": -31,
+    "height": 4.703,
+    "yaw": 0,
+    "scale": 0.69,
+    "model": "poplar"
+  },
+  {
+    "s": 9615,
+    "right": 48,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 0.8,
+    "model": "yard"
+  },
+  {
+    "s": 9644,
+    "right": 40,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 2
+  },
+  {
+    "s": 9639,
+    "right": 14,
+    "height": 0.105,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 9651,
+    "right": 86,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 0.8,
+    "model": "tower"
+  },
+  {
+    "s": 9663,
+    "right": 44,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 0.58,
+    "model": "poplar"
+  },
+  {
+    "s": 10380,
+    "right": -48,
+    "height": -3.053,
+    "yaw": 90,
+    "scale": 0.8,
+    "model": "yard"
+  },
+  {
+    "s": 10392,
+    "right": -18,
+    "height": -3.049,
+    "yaw": 90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 2
+  },
+  {
+    "s": 10404,
+    "right": -17,
+    "height": -3.045,
+    "yaw": 90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 10416,
+    "right": 86,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 0.8,
+    "model": "tower"
+  },
+  {
+    "s": 10428,
+    "right": -32,
+    "height": -3.04,
+    "yaw": 0,
+    "scale": 0.58,
+    "model": "poplar"
+  },
+  {
+    "s": 10855,
+    "right": 48,
+    "height": 0.1,
+    "yaw": -90,
+    "scale": 0.8,
+    "model": "yard"
+  },
+  {
+    "s": 10867,
+    "right": -18,
+    "height": -3.398,
+    "yaw": 90,
+    "scale": 1,
+    "model": "shop",
+    "sign": 2
+  },
+  {
+    "s": 10879,
+    "right": 14,
+    "height": 0.105,
+    "yaw": -90,
+    "scale": 1,
+    "model": "vending"
+  },
+  {
+    "s": 10891,
+    "right": 86,
+    "height": 0.1,
+    "yaw": 0,
+    "scale": 0.8,
+    "model": "tower"
+  },
+  {
+    "s": 10903,
+    "right": -32,
+    "height": -3.451,
+    "yaw": 0,
+    "scale": 0.58,
+    "model": "poplar"
+  },
+  {
+    "s": 9615,
+    "right": 48,
+    "height": 8.322,
+    "yaw": -90,
+    "scale": 0.56,
+    "model": "tank"
+  },
+  {
+    "s": 10855,
+    "right": 48,
+    "height": 8.322,
+    "yaw": -90,
+    "scale": 0.56,
+    "model": "tank"
+  }
+]

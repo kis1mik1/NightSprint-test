@@ -1,25 +1,4 @@
 {
   "trackId": "coastal-sprint-v4",
-  "road": null,
-  "city": null,
-  "garage": {
-    "file": "garage/service-bay.glb",
-    "scale": 1,
-    "position": [
-      0,
-      0,
-      0
-    ],
-    "yaw": 0
-  },
-  "environmentHDR": "coastal-sprint/lighting/vignaioli_night_2k.exr",
-  "asphaltColor": "textures/asphalt/Color.jpg",
-  "asphaltNormal": "textures/asphalt/NormalGL.jpg",
-  "asphaltRoughness": "textures/asphalt/Roughness.jpg",
-  "garageHDR": "lighting/neycer-studio.exr",
-  "asphaltAO": "textures/asphalt/AmbientOcclusion.jpg",
-  "barrier": "track-props/jersey-barrier.glb",
-  "gantry": "track-props/start-finish-gantry.glb",
-  "neon": "track-props/neon-sign.glb",
-  "fixture": "garage/polyhaven-mounted-fluorescent-lights.glb"
+  "gantry": "track-props/start-finish-gantry.glb"
 }
