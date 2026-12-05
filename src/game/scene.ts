@@ -22,7 +22,12 @@ import { finishRollSeconds } from './race'
 import { nightRenderer } from './night-render'
 import { cars, type Selection } from '../../shared/catalog'
 
-export async function createScene(canvas: HTMLCanvasElement, selection: Selection, grid = false) {
+export async function createScene(
+  canvas: HTMLCanvasElement,
+  selection: Selection,
+  grid = false,
+  cancel?: AbortSignal
+) {
   const manifest = await worldArt(),
     renderer = nightRenderer(canvas)
   const scene = new T.Scene(),
@@ -40,6 +45,7 @@ export async function createScene(canvas: HTMLCanvasElement, selection: Selectio
     const look = await nightAssets()
     cleanup.push(() => look.dispose())
     scene.add(look.root)
+    cancel?.throwIfAborted()
     const start = route.at(0),
       coast = await loadCoastal({
         scene,
@@ -48,6 +54,7 @@ export async function createScene(canvas: HTMLCanvasElement, selection: Selectio
         baseURL: new URL('assets/coastal-sprint/', document.baseURI)
       })
     cleanup.push(() => coast.dispose())
+    cancel?.throwIfAborted()
     scene.add(edgeArt())
     renderer.gl.toneMappingExposure = 0.98
     const roadObject = coast.root.getObjectByName('ApprovedRoad') as T.Mesh
@@ -315,7 +322,9 @@ export async function createScene(canvas: HTMLCanvasElement, selection: Selectio
         for (const value of Object.values(m)) if (value instanceof T.Texture) renderer.gl.initTexture(value)
     })
     if (noise) renderer.gl.initTexture(noise)
+    cancel?.throwIfAborted()
     await coast.warm(camera)
+    cancel?.throwIfAborted()
     civilians?.warm(renderer.gl, camera)
     flames.forEach((f) => f.update(0, 0))
     if (works) {
@@ -335,6 +344,7 @@ export async function createScene(canvas: HTMLCanvasElement, selection: Selectio
         camera.position.set(eye.x, eye.y + 2, -eye.z)
         camera.lookAt(target.x, target.y + 1, -target.z)
         camera.updateMatrixWorld()
+        await new Promise<void>((ready) => requestAnimationFrame(() => ready()))
         harbour.update(station, 0)
         look.update(station)
         coast.update(camera, station, 0)
