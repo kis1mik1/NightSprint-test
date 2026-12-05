@@ -1,0 +1,67 @@
+[
+  {
+    "name": "traffic-cone",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/traffic-cone",
+    "download": "https://tevy.dev/models/traffic-cone/v1/lod0.glb",
+    "license": "CC0-1.0",
+    "sha256Original": "5f391207e5544da3ddd82bb820b24b13f6eda979a579011769b34792475ab6bb",
+    "dimensions": {
+      "x": 0.38,
+      "y": 0.75,
+      "z": 0.38
+    },
+    "triangleCount": 1679,
+    "description": "Orange traffic cone, 75 cm tall, with two white reflective bands on a square black rubber base. Fluorescent orange PVC with retroreflective sleeves, a 38 cm recycled rubber base and light scuffs and road dirt from use. Origin on the ground at the centre of the base."
+  },
+  {
+    "name": "road-roller",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/road-roller",
+    "download": "https://tevy.dev/models/road-roller/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "sha256Original": "2e682ef0bac2b67a6da125822a3c186ac88417c979c8b088f073e8367d2b0ed5",
+    "dimensions": {
+      "x": 2.28,
+      "y": 3.284,
+      "z": 5.28
+    },
+    "triangleCount": 7944,
+    "description": "Generic tandem vibratory road roller, about 5.2 m long and 3.3 m tall to the beacon, with 1.7 m wide drums. Orange body over two smooth steel drums, an articulated frame, an edge cutter and an open canopy over the seat, with asphalt dust and scuffs from daily paving work."
+  },
+  {
+    "name": "traffic-barrel",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/traffic-barrel",
+    "download": "https://tevy.dev/models/traffic-barrel/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "sha256Original": "cdb098447831660da8ab46a2b2e157306dec523f72ced74a990c793ca73e11ba",
+    "dimensions": {
+      "x": 0.687,
+      "y": 1,
+      "z": 0.687
+    },
+    "triangleCount": 21604,
+    "description": "Orange road works traffic barrel, 1.0 m tall and 0.69 m wide at its rubber base ring. Moulded ribs separate four retroreflective bands in orange and white, with a hand slot on top, scuffs, tyre marks and road dirt at the foot."
+  },
+  {
+    "name": "barrier",
+    "author": "Amal Kumar / Poly Haven",
+    "source": "https://polyhaven.com/a/concrete_road_barrier",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "repair-patch.png",
+    "author": "Lennart Demes / ambientCG",
+    "source": "https://ambientcg.com/a/Asphalt025C",
+    "license": "CC0-1.0",
+    "modifications": "Derived from the approved garage albedo. Cropped, desaturated, darkened and feathered."
+  },
+  {
+    "name": "arrow-board.glb, flame-noise.png",
+    "author": "NightSprint project",
+    "source": "Created for stage 2",
+    "license": "Project assets",
+    "modifications": "Original sign mesh, LED textures and seeded flame noise."
+  }
+]

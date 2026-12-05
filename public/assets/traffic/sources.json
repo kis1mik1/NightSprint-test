@@ -1,0 +1,178 @@
+[
+  {
+    "id": "city-taxi",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/city-taxi",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 1.747,
+      "y": 1.725,
+      "z": 4.7
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "city-taxi-lod0.glb",
+        "url": "https://tevy.dev/models/city-taxi/v1/lod0.glb",
+        "originalHash": "26f1e267a4e622b10751e32a453d9e88def4a320851db6738d5f851d15613c20",
+        "triangles": 41250
+      },
+      {
+        "lod": 1,
+        "file": "city-taxi-lod1.glb",
+        "url": "https://tevy.dev/models/city-taxi/v1/lod1.glb",
+        "originalHash": "b660abd59a7648947f9836695ca18be601d18bb2c74e199c2b74aed4174d9f2c",
+        "triangles": 13850
+      },
+      {
+        "lod": 2,
+        "file": "city-taxi-lod2.glb",
+        "url": "https://tevy.dev/models/city-taxi/v1/lod2.glb",
+        "originalHash": "468fd8c6b6c7356345f7db2f25f04cf06e9cfa2e8ab715c7f4d1d0ef416f8d39",
+        "triangles": 4215
+      }
+    ]
+  },
+  {
+    "id": "hatchback",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/hatchback",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 2.03,
+      "y": 1.465,
+      "z": 4.099
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "hatchback-lod0.glb",
+        "url": "https://tevy.dev/models/hatchback/v1/lod0.glb",
+        "originalHash": "cda4c23764d292b6feb2e33e386da1cfdff3e2dee831eebb071d7b5c9f1f4009",
+        "triangles": 46170
+      },
+      {
+        "lod": 1,
+        "file": "hatchback-lod1.glb",
+        "url": "https://tevy.dev/models/hatchback/v1/lod1.glb",
+        "originalHash": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
+        "triangles": 10512
+      },
+      {
+        "lod": 2,
+        "file": "hatchback-lod2.glb",
+        "url": "https://tevy.dev/models/hatchback/v1/lod2.glb",
+        "originalHash": "a313acc6600f7b0085875695ee477c39bbf8fa78c9c2d5127759a5ffc3252600",
+        "triangles": 4086
+      }
+    ]
+  },
+  {
+    "id": "pickup-truck",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/pickup-truck",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 2.21,
+      "y": 1.82,
+      "z": 5.3
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "pickup-truck-lod0.glb",
+        "url": "https://tevy.dev/models/pickup-truck/v1/lod0.glb",
+        "originalHash": "aad5d59ed3c8dc914a42957f7b40d031b04d69cf33921e41c7f24b6381024d89",
+        "triangles": 43964
+      },
+      {
+        "lod": 1,
+        "file": "pickup-truck-lod1.glb",
+        "url": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
+        "originalHash": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
+        "triangles": 11702
+      },
+      {
+        "lod": 2,
+        "file": "pickup-truck-lod2.glb",
+        "url": "https://tevy.dev/models/pickup-truck/v1/lod2.glb",
+        "originalHash": "e7d540525cd730d5f92bd01298277823ae4e67a54cdaf2dffe7597649dc05fe0",
+        "triangles": 3903
+      }
+    ]
+  },
+  {
+    "id": "delivery-van",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/delivery-van",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 2.455,
+      "y": 2.55,
+      "z": 5.948
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "delivery-van-lod0.glb",
+        "url": "https://tevy.dev/models/delivery-van/v1/lod0.glb",
+        "originalHash": "1d76ab54664f2762964e80972229297078a1a3756e3d202e6b7cc020af08afab",
+        "triangles": 38486
+      },
+      {
+        "lod": 1,
+        "file": "delivery-van-lod1.glb",
+        "url": "https://tevy.dev/models/delivery-van/v1/lod1.glb",
+        "originalHash": "5629d3762a3c91f007bcc592ee362e1ec77788714777a59449748aa0e73327b0",
+        "triangles": 12034
+      },
+      {
+        "lod": 2,
+        "file": "delivery-van-lod2.glb",
+        "url": "https://tevy.dev/models/delivery-van/v1/lod2.glb",
+        "originalHash": "4c6d165e7ed863c8aabba89af2b8e38ac4ec9f0529e4ee0c362161e6bc6c7d79",
+        "triangles": 3253
+      }
+    ]
+  },
+  {
+    "id": "delineator-post",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/delineator-post",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 0.115,
+      "y": 1.118,
+      "z": 0.106
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "delineator-post-lod0.glb",
+        "url": "https://tevy.dev/models/delineator-post/v1/lod0.glb",
+        "originalHash": "5ec05ff5f45e1063ff696e8595c5e60b55893aefc5242c8bb28215666499637b",
+        "triangles": 318
+      }
+    ]
+  },
+  {
+    "id": "blue-wooden-sawhorse-barrier",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/blue-wooden-sawhorse-barrier",
+    "license": "CC0-1.0",
+    "dimensions": {
+      "x": 2.44,
+      "y": 1.124,
+      "z": 0.541
+    },
+    "files": [
+      {
+        "lod": 0,
+        "file": "blue-wooden-sawhorse-barrier-lod0.glb",
+        "url": "https://tevy.dev/models/blue-wooden-sawhorse-barrier/v1/lod0.glb",
+        "originalHash": "b5a3b50957bb34ecb4d78cc4943ade4e4026cf349eb7cc600e88bdd54f2c3fc1",
+        "triangles": 872
+      }
+    ]
+  }
+]
