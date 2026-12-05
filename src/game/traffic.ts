@@ -1,5 +1,5 @@
 import { cars } from '../../shared/catalog'
-import { racingCourse as route } from './track'
+import { racingCourse as route, motorwayRange } from './track'
 import { Vehicle, physicsStep, type createCircuit } from './vehicle'
 import { civilianModels, civilianType } from './traffic-layout'
 import sites from './race-objects/worksites.json'
@@ -127,7 +127,15 @@ export class RoadTraffic {
   playerContacts = 0
   active: Commuter[] = []
   private ticks = 0
-  constructor(private circuit: ReturnType<typeof createCircuit>) {}
+  private motorwayOnly = new Set<Commuter>()
+  constructor(private circuit: ReturnType<typeof createCircuit>) {
+    // Every other companion travels the whole course. The others join only the motorway.
+    for (const [i, trip] of this.cars.slice().entries()) {
+      const companion = new Commuter(trip.progress + 250, trip.direction, trip.cruise, (trip.type + 1) % 3)
+      this.cars.push(companion)
+      if (i % 2 === 1) this.motorwayOnly.add(companion)
+    }
+  }
   update(racers: RoadUser[]) {
     // Outside visibility, advance only the trip distance. Physical cars stay live
     // through every close pass and collision, even when they are forced off their lane.
@@ -146,6 +154,10 @@ export class RoadTraffic {
         const car = new Commuter(station, direction, kmh / 3.6, type, lane)
         this.cars.push(car)
         this.motorwayTrips.add(car)
+        const companion = new Commuter(station - direction * 105, direction, car.cruise, (type + 1) % 3, lane)
+        this.cars.push(companion)
+        this.motorwayOnly.add(companion)
+        this.motorwayTrips.add(companion)
       }
     }
     for (const c of this.cars) {
@@ -158,6 +170,11 @@ export class RoadTraffic {
         const entry = c.direction > 0 ? 0 : route.length
         if (near(entry, racers, 800)) continue
         c.progress = entry
+      }
+      if (this.motorwayOnly.has(c)) {
+        if (c.progress < motorwayRange.start || c.progress > motorwayRange.end) continue
+        // At a district boundary wait for a gap rather than appearing beside a racer.
+        if (near(c.progress, racers, 540)) continue
       }
       if (near(c.progress, racers, 680) && c.progress >= -12 && c.progress <= route.length + 204)
         c.activate(this.circuit)

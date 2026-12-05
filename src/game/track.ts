@@ -75,6 +75,8 @@ const finish = at(length)
 export const gates = [{ ...finish, s: length, negative: finish.width / 2, positive: finish.width / 2 }]
 export const road = rows.map((r) => ({ x: r[1], y: r[2], z: -r[3] }))
 export const racingCourse = { at, locate, length, runout: 230, gates, path: road }
+const motorway = data.zones.find((z) => z[3] === 'Магистраль')!
+export const motorwayRange = { start: Number(motorway[0]), end: Number(motorway[1]) }
 export const districtAt = (s: number) =>
   data.zones.find((z) => s < Number(z[1]))?.[3] ?? data.zones.at(-1)![3]
 export const centerline = road

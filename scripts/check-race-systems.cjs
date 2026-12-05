@@ -274,3 +274,23 @@ for (const [type, sideHit] of [
   )
   r.dispose()
 }
+
+// The motorway has a companion for each original trip. Only half the
+// background companions travel outside it; the start and finish stay clear.
+{
+  const { RoadTraffic } = require('../src/game/traffic.ts')
+  const road = createCircuit()
+  const traffic = new RoadTraffic(road)
+  assert.equal(traffic.cars.length, 40)
+  assert.equal(traffic.motorwayOnly.size, 10)
+  assert(traffic.cars.every((c) => c.progress > 400 && c.progress < route.length - 100))
+  const racer = { progress: 2770, x: 0, z: 0, speed: 0 }
+  traffic.update([racer])
+  assert.equal(traffic.motorwayTrips.size, 14)
+  assert.equal(traffic.cars.length, 54)
+  for (let i = 0; i < 48; i++) traffic.update([racer])
+  assert.equal(traffic.cars.length, 54)
+  console.log(JSON.stringify({ courseWide: 30, motorwayBackground: 40, motorwayTrips: 14 }))
+  traffic.dispose()
+  road.sections.dispose()
+}
