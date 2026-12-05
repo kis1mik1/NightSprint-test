@@ -90,6 +90,7 @@ test('offline login selects the matching account and keeps results in its own da
   await once(server, 'listening')
   const client = new NetworkStore(legacy, cache, 'http://127.0.0.1:' + (server.address() as AddressInfo).port)
   try {
+    assert.equal(await client.connection(), 'reachable')
     await client.auth(true, 'Driver', 'local-password', true)
     await client.logout()
     assert.equal((await client.auth(true, 'Driver', 'network-password')).online, true)
@@ -97,16 +98,20 @@ test('offline login selects the matching account and keeps results in its own da
     await client.logout()
     assert.equal((await client.auth(false, 'Driver', 'network-password')).car, 'vector-rs')
     await client.logout()
+    await assert.rejects(client.auth(false, 'Driver', 'local-password'), /парол/i)
     assert.equal(remote.standings(track.id, 'medium').length, 0)
   } finally {
     await new Promise<void>((ok) => server.close(() => ok()))
     db.close()
   }
+  assert.equal(await client.connection(), 'unreachable')
+  await assert.rejects(client.auth(true, 'NeverCreated', 'local-password'))
+  await assert.rejects(client.auth(false, 'NeverCreated', 'local-password'), /первого/)
   for (const [password, car, time] of [
     ['network-password', 'vector-rs', 180000],
     ['local-password', 'selva', 190000]
   ] as const) {
-    const profile = await client.auth(false, '  DRIVER  ', password, true)
+    const profile = await client.auth(false, '  DRIVER  ', password)
     assert.equal(profile.car, car)
     assert.equal(profile.online, false)
     const run = await client.start('medium')

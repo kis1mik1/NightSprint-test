@@ -65,7 +65,7 @@ async function launch() {
     '--remote-debugging-port=0'
   ]
   if (process.platform === 'win32') {
-    const env = { ...process.env }
+    const env = { ...process.env, NIGHTSPRINT_API_URL: process.env.NIGHTSPRINT_API_URL ?? '' }
     delete env.ELECTRON_RUN_AS_NODE
     const child = require('node:child_process').spawn(app, args, { env, detached: true, stdio: 'ignore' })
     child.unref()
@@ -73,9 +73,8 @@ async function launch() {
     execFileSync('/usr/bin/open', [
       ...(process.argv.includes('--roadside-scene') ? ['-g'] : []),
       '-n',
-      ...(process.env.NIGHTSPRINT_API_URL
-        ? ['--env', 'NIGHTSPRINT_API_URL=' + process.env.NIGHTSPRINT_API_URL]
-        : []),
+      '--env',
+      'NIGHTSPRINT_API_URL=' + (process.env.NIGHTSPRINT_API_URL ?? ''),
       app,
       '--args',
       ...args
@@ -1035,7 +1034,9 @@ async function main() {
   )
   assert.deepEqual(after, before)
   await checkArchive(name, after)
-  await click(name)
+  const profileButton = await textOf('.tools button.profile')
+  assert.equal(profileButton?.split(' · ')[0], name)
+  await ev("document.querySelector('.tools button.profile').click()")
   await screen('profile')
   await shot('profile')
   await click('Выйти из профиля')

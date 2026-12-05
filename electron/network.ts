@@ -1,3 +1,4 @@
+import type { ConnectionState } from '../shared/desktop-api.js'
 import { InvalidCredentials, Store } from './store.js'
 import { track, type Profile, type Selection, type Standing } from '../shared/catalog.js'
 import type { Difficulty, TimingEvent } from '../shared/course.js'
@@ -46,15 +47,46 @@ export class NetworkStore {
         },
         body: body === undefined ? undefined : JSON.stringify(body)
       })
-      if (response.status === 204) return undefined as T
-      data = await response.json()
     } catch {
       throw new Unavailable('Нет связи с общим сервером. Доступна локальная игра.')
     }
-    if (response.status >= 500 || response.status === 408 || response.status === 429)
+    if (
+      response.status >= 500 ||
+      response.status === 408 ||
+      (response.status === 429 && !path.startsWith('/api/auth/'))
+    )
       throw new Unavailable('Общий сервер временно недоступен.')
-    if (!response.ok) throw new Rejected(response.status, data?.error ?? 'Сервер отклонил запрос.')
-    return data as T
+    if (response.status === 204) return undefined as T
+    if (!response.ok) {
+      data = await response.json().catch(() => undefined)
+      throw new Rejected(response.status, data?.error ?? 'Сервер отклонил запрос.')
+    }
+    try {
+      return (await response.json()) as T
+    } catch (error) {
+      if (error instanceof SyntaxError) throw error
+      throw new Unavailable('Связь с общим сервером прервалась.')
+    }
+  }
+  async connection(): Promise<ConnectionState> {
+    if (!this.base) return 'unconfigured'
+    try {
+      const health = await this.call<{ ok: boolean }>('GET', '/api/health')
+      if (health.ok === true) return 'reachable'
+    } catch {
+      // A configured origin alone does not establish that the API is responding.
+    }
+    return 'unreachable'
+  }
+  private async deviceAuth(register: boolean, name: string, password: string) {
+    try {
+      return { ...(await this.legacy.auth(register, name, password)), online: false }
+    } catch (error) {
+      if (register || !(error instanceof InvalidCredentials) || !this.cache.hasProfile(name)) throw error
+    }
+    const profile = await this.cache.auth(false, name, password)
+    this.local = this.cache
+    return { ...profile, online: false }
   }
   async auth(register: boolean, name: string, password: string, offline = false) {
     this.token = ''
@@ -62,22 +94,19 @@ export class NetworkStore {
     this.legacy.logout()
     this.cache.logout()
     this.local = this.legacy
-    if (offline || !this.base) {
-      // Preserve the device account when both stores accept identical credentials.
-      try {
-        return { ...(await this.legacy.auth(register, name, password)), online: false }
-      } catch (error) {
-        if (register || !(error instanceof InvalidCredentials) || !this.cache.hasProfile(name)) throw error
-      }
-      const profile = await this.cache.auth(false, name, password)
-      this.local = this.cache
-      return { ...profile, online: false }
+    if (offline || !this.base) return this.deviceAuth(register, name, password)
+    let result: { profile: Profile; token: string }
+    try {
+      result = await this.call('POST', register ? '/api/auth/register' : '/api/auth/login', {
+        name,
+        password
+      })
+    } catch (error) {
+      if (register || !(error instanceof Unavailable)) throw error
+      if (!this.legacy.hasProfile(name) && !this.cache.hasProfile(name))
+        throw Error('Нет связи с сервером. Для первого сетевого входа нужен интернет.')
+      return this.deviceAuth(false, name, password)
     }
-    const result = await this.call<{ profile: Profile; token: string }>(
-      'POST',
-      register ? '/api/auth/register' : '/api/auth/login',
-      { name, password }
-    )
     await this.cache.cacheProfile(result.profile, password)
     this.local = this.cache
     this.token = result.token
