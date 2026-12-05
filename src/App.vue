@@ -207,7 +207,7 @@ function ranking(id = track.id, level: string = difficulty.value) {
 
   <main v-if="screen!=='race'" :inert="staging" class="shell" :data-screen="screen">
     <img v-if="backstage==='login' && hasMenuCover" :src="harbor" class="harbor-cover" alt="">
-    <Backdrop v-else-if="backstage!=='login'" ref="backdrop" :garage="backstage==='garage'" :moving="backstage==='menu'" :selection="selection" />
+    <Backdrop v-else-if="backstage!=='login'" ref="backdrop" :paused="staging" :garage="backstage==='garage'" :moving="backstage==='menu'" :selection="selection" />
     <div class="shade" :class="{studio:backstage==='garage'}"></div>
     <div class="mast">
       <button v-if="profile" class="wordmark" aria-label="Главное меню" @click="go('menu')" :disabled="busy"><i aria-hidden="true"></i>NIGHT<span>SPRINT</span></button>

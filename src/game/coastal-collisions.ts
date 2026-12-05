@@ -26,12 +26,20 @@ export function coastalColliders(world: World, rail: Material) {
       position: origin,
       collisionFilterGroup: obstacleLayer
     })
+    // Each offset and rotation is newly allocated for this shape. Build the static
+    // compound before inserting it into the world, then compute its bounds once.
+    function attachBox(shape: Box, offset: Vec3, orientation: Quaternion) {
+      obstacles.shapes.push(shape)
+      obstacles.shapeOffsets.push(offset)
+      obstacles.shapeOrientations.push(orientation)
+      shape.body = obstacles
+    }
     for (const a of c.boxes) {
       const q = new Quaternion(a[3], a[4], a[5], a[6])
       const offset = q.vmult(new Vec3(a[7], a[8], a[9])).vadd(new Vec3(a[0], a[1], a[2]))
       const shape = new Box(new Vec3(a[10], a[11], a[12]))
       if (a[13] === 1) metalSurfaces.add(shape)
-      obstacles.addShape(shape, offset, q)
+      attachBox(shape, offset, q)
     }
     for (const p of edgeSections.get(Math.round(c.station / 240)) ?? []) {
       const rotation = new Quaternion().setFromEuler(p.pitch, p.yaw, 0, 'YXZ')
@@ -40,19 +48,22 @@ export function coastalColliders(world: World, rail: Material) {
         .vadd(new Vec3(p.x - origin.x, p.y - origin.y, p.z - origin.z))
       const face = new Box(new Vec3(0.13, 0.36, (p.length + 0.06) * 0.5))
       metalSurfaces.add(face)
-      obstacles.addShape(face, center, rotation)
+      attachBox(face, center, rotation)
     }
     for (const prop of roadsideProps) {
       if (Math.floor(prop.station / 240) !== Math.round(c.station / 240)) continue
       const { width, height, length } = prop.spec
       const shape = new Box(new Vec3(width / 2, height / 2, length / 2))
       if (prop.type === 5) woodSurfaces.add(shape)
-      obstacles.addShape(
+      attachBox(
         shape,
         new Vec3(prop.x - origin.x, prop.y + height / 2 - origin.y, prop.z - origin.z),
         new Quaternion().setFromEuler(0, prop.yaw, 0)
       )
     }
+    obstacles.updateMassProperties()
+    obstacles.updateBoundingRadius()
+    obstacles.aabbNeedsUpdate = true
     const mesh = staticSurface(
       Array.from(new Float32Array(bytes(c.xyz))),
       Array.from(new Uint16Array(bytes(c.triangles)))

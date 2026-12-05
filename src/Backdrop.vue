@@ -3,7 +3,7 @@ import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { createGarage } from './game/garage'
 import { createScene } from './game/scene'
 import type { Selection } from '../shared/catalog'
-const props = defineProps<{ selection: Selection; garage: boolean; moving: boolean }>()
+const props = defineProps<{ selection: Selection; garage: boolean; moving: boolean; paused: boolean }>()
 const host = ref<HTMLDivElement>(),
   ready = ref(false),
   error = ref('')
@@ -15,12 +15,16 @@ let current:
       dispose(): void
     }
   | undefined
+let pending: AbortController | undefined
 let visible: HTMLCanvasElement | undefined,
   generation = 0,
   frame = 0
 defineExpose({ orbit: (step: number) => current?.orbit?.(step) })
 async function switchScene() {
-  if (!host.value) return
+  if (!host.value || props.paused) return
+  pending?.abort()
+  const controller = new AbortController()
+  pending = controller
   const token = ++generation
   if (props.garage && current?.select) {
     ready.value = false
@@ -39,8 +43,10 @@ async function switchScene() {
   ready.value = false
   error.value = ''
   try {
-    const next = await (props.garage ? createGarage : createScene)(canvas, props.selection)
-    if (token !== generation) {
+    const next = props.garage
+      ? await createGarage(canvas, props.selection)
+      : await createScene(canvas, props.selection, false, controller.signal)
+    if (controller.signal.aborted || token !== generation) {
       next.dispose()
       canvas.remove()
       return
@@ -58,20 +64,25 @@ async function switchScene() {
     }, 260)
   } catch {
     canvas.remove()
-    if (token === generation) error.value = 'Сцена не загрузилась'
+    if (!controller.signal.aborted && token === generation) error.value = 'Сцена не загрузилась'
   }
 }
+watch(() => props.paused, (paused) => {
+  if (paused) pending?.abort()
+  else if (!ready.value) void switchScene()
+})
 watch(() => [props.garage, props.selection.car, props.selection.paint], switchScene)
 onMounted(() => {
   void switchScene()
   function draw(t: number) {
-    current?.showcase(t / 1000, props.moving)
+    if (!props.paused) current?.showcase(t / 1000, props.moving)
     frame = requestAnimationFrame(draw)
   }
   frame = requestAnimationFrame(draw)
 })
 onBeforeUnmount(() => {
   generation++
+  pending?.abort()
   cancelAnimationFrame(frame)
   current?.dispose()
 })
