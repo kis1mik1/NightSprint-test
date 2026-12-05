@@ -1,0 +1,14 @@
+[Unit]
+Description=Consistent NightSprint SQLite backup
+After=nightsprint.service
+
+[Service]
+Type=oneshot
+User=nightsprint
+Group=nightsprint
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/nightsprint/deploy/database.py backup /var/lib/nightsprint/sprint.sqlite /var/lib/nightsprint/backups --keep 14
+ProtectSystem=strict
+ReadWritePaths=/var/lib/nightsprint
+ProtectHome=true
+NoNewPrivileges=yes
