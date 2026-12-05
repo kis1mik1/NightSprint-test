@@ -1,0 +1,67 @@
+[
+  {
+    "id": "kira",
+    "name": "TORETTO",
+    "model": "vector-rs",
+    "paint": "#197B8C",
+    "marker": "#65CDD7",
+    "slot": 1,
+    "station": -2.7,
+    "right": -2.2,
+    "fullName": "Dominic Toretto"
+  },
+  {
+    "id": "mart",
+    "name": "O’CONNER",
+    "model": "selva",
+    "paint": "#AD3447",
+    "marker": "#FF8695",
+    "slot": 2,
+    "station": -3.4000000000000004,
+    "right": 2.2,
+    "fullName": "Brian O’Conner"
+  },
+  {
+    "id": "leya",
+    "name": "ORTIZ",
+    "model": "selva",
+    "paint": "#DDD8C8",
+    "marker": "#E5DFC4",
+    "slot": 3,
+    "station": -8.5,
+    "right": -2.2,
+    "fullName": "Letty Ortiz"
+  },
+  {
+    "id": "ilya",
+    "name": "HAMILTON",
+    "model": "vector-rs",
+    "paint": "#527DBA",
+    "marker": "#87AEF5",
+    "slot": 4,
+    "station": -9.2,
+    "right": 2.2,
+    "fullName": "Lewis Hamilton"
+  },
+  {
+    "id": "max",
+    "name": "VERSTAPPEN",
+    "model": "vector-rs",
+    "paint": "#739C59",
+    "marker": "#AAD985",
+    "slot": 5,
+    "station": -14.3,
+    "right": -2.2,
+    "fullName": "Max Verstappen"
+  },
+  {
+    "id": "player",
+    "name": "Вы",
+    "model": "selva",
+    "paint": "#B56843",
+    "marker": "#FFCE75",
+    "slot": 6,
+    "station": -15.0,
+    "right": 2.2
+  }
+]
