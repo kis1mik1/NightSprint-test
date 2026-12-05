@@ -1,0 +1,93 @@
+[
+  {
+    "file": "models/drink-vending-machine-blue-lod0.glb",
+    "source": "https://tevy.dev/models/drink-vending-machine-blue/v1/lod0.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "863954dd59dc9cf8283edb6a2ad4ced13150f81f29c8ea6ade9fe879807243cd",
+    "triangles_source": 4250
+  },
+  {
+    "file": "models/facade-office-module-lod0.glb",
+    "source": "https://tevy.dev/models/facade-office-module/v1/lod0.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "187ecfc47fddec52771286d2d87917cb1c3e05d06dfd0b1c9ce0f5252c2a6f3a",
+    "triangles_source": 2556
+  },
+  {
+    "file": "models/housing-facade-shop-lod0.glb",
+    "source": "https://tevy.dev/models/housing-facade-shop/v1/lod0.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "3e0a00d36a418c7163458047a23f024c37d25f399d0851415f5321b4f40fe66c",
+    "triangles_source": 1800
+  },
+  {
+    "file": "models/korean-apartment-tower-lod1.glb",
+    "source": "https://tevy.dev/models/korean-apartment-tower/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "41c81e56a5b9dcae85843c5febb67aeb18e97be29d66b7d3e5b0e15182ad3b5f",
+    "triangles_source": 24452
+  },
+  {
+    "file": "models/korean-apartment-tower-lod2.glb",
+    "source": "https://tevy.dev/models/korean-apartment-tower/v1/lod2.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "6361c78cce0299ff81075090181609230de39a7d1885424844b67793de24dba2",
+    "triangles_source": 1928
+  },
+  {
+    "file": "models/lombardy-poplar-lod1.glb",
+    "source": "https://tevy.dev/models/lombardy-poplar/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "f86078b0d9442b084060c38dc1bb4a85bfb6b88e6df6afb3f6d40cc677c948ad",
+    "triangles_source": 13008
+  },
+  {
+    "file": "models/lombardy-poplar-lod2.glb",
+    "source": "https://tevy.dev/models/lombardy-poplar/v1/lod2.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "cb3b4c4286d4168c368988e97595bf6b04e0a99a570060d1593c30b8f29c6915",
+    "triangles_source": 3270
+  },
+  {
+    "file": "models/pencil-building-lod1.glb",
+    "source": "https://tevy.dev/models/pencil-building/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "bcb573212a153d5a4f4f92a6d4eb71da32b0629c5c75c91f6e864e760fa3c8fc",
+    "triangles_source": 11964
+  },
+  {
+    "file": "models/pencil-building-lod2.glb",
+    "source": "https://tevy.dev/models/pencil-building/v1/lod2.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "e6f4e0beef605725f4866f9fad0204debe1cc9458a066fa5ee6d081fe6658a61",
+    "triangles_source": 2337
+  },
+  {
+    "file": "models/plane-tree-lod1.glb",
+    "source": "https://tevy.dev/models/plane-tree/v1/lod1.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "b2d491951d710e77216bb014b904eee10da1618fba65ef8efd1e5abab1bdd24a",
+    "triangles_source": 20272
+  },
+  {
+    "file": "models/plane-tree-lod2.glb",
+    "source": "https://tevy.dev/models/plane-tree/v1/lod2.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "76001c5667fb27e2e3da3d9b512ab33a2108dd67bb98231ec69f55f069158da2",
+    "triangles_source": 4736
+  },
+  {
+    "file": "models/roof-water-tower-lod0.glb",
+    "source": "https://tevy.dev/models/roof-water-tower/v2/lod0.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "3b7bb8f240b1f5dc9879f149cd97c68b1574b3f7a53e0fbbc19141ef729ef909",
+    "triangles_source": 6888
+  },
+  {
+    "file": "models/warehouse-lod1.glb",
+    "source": "https://tevy.dev/models/warehouse/v2/lod1.glb",
+    "license": "CC0-1.0",
+    "original_sha256": "989912e784a1fc1a822df7ddc4e3b65be53149744cc40a6d66a7e548d9760fc4",
+    "triangles_source": 13974
+  }
+]
