@@ -63,8 +63,16 @@ app
       profile = app.getPath('userData')
     const cache = 'online-' + createHash('sha256').update(base).digest('hex').slice(0, 16) + '.sqlite'
     store = new NetworkStore(new Store(join(profile, 'sprint.sqlite')), new Store(join(profile, cache)), base)
-    ipcMain.handle('available', () => Boolean(base))
-    for (const name of ['auth', 'logout', 'select', 'start', 'finish', 'standings', 'timing'] as const) {
+    for (const name of [
+      'connection',
+      'auth',
+      'logout',
+      'select',
+      'start',
+      'finish',
+      'standings',
+      'timing'
+    ] as const) {
       ipcMain.handle(name, (e, ...args) => {
         if (e.senderFrame !== e.sender.mainFrame || !e.senderFrame.url.startsWith('sprint://game/'))
           throw Error('Недоступно.')

@@ -11,17 +11,15 @@ import {
   rankStandings,
   type Standing
 } from '../shared/catalog'
+import type { ConnectionState } from '../shared/desktop-api'
 import { centerline, mapView, road } from './game/track'
 import { timeMillis } from './game/race'
 import { levels, type Difficulty } from './game/opponents'
 const offline = ref(false),
-  configured = ref(false),
+  connection = ref<ConnectionState | 'checking'>('checking'),
   online = ref(false),
   rankClass = ref('medium'),
   rankedRun = ref(false)
-onMounted(async () => {
-  configured.value = await window.sprint.available()
-})
 const difficulty = ref<Difficulty>('medium')
 import RaceView from './RaceView.vue'
 import Backdrop from './Backdrop.vue'
@@ -32,6 +30,39 @@ type Screen = 'login' | 'menu' | 'preview' | 'garage' | 'race' | 'ranking' | 'se
 const screen = ref<Screen>('login'),
   profile = ref<Profile>(),
   register = ref(false)
+const connectionLabel = computed(() => ({
+  checking: 'Проверяем связь с сервером…',
+  reachable: 'Общий сервер доступен',
+  unreachable: 'Нет связи с общим сервером',
+  unconfigured: 'Общий сервер не настроен'
+})[connection.value])
+let probing = false
+async function refreshConnection() {
+  if (probing || screen.value !== 'login' || document.hidden) return
+  probing = true
+  try {
+    connection.value = await window.sprint.connection()
+  } catch {
+    connection.value = 'unreachable'
+  } finally {
+    probing = false
+  }
+}
+let probeTimer: ReturnType<typeof setInterval>
+onMounted(() => {
+  void refreshConnection()
+  probeTimer = setInterval(refreshConnection, 30000)
+  window.addEventListener('focus', refreshConnection)
+  window.addEventListener('online', refreshConnection)
+  window.addEventListener('offline', refreshConnection)
+})
+onBeforeUnmount(() => {
+  clearInterval(probeTimer)
+  window.removeEventListener('focus', refreshConnection)
+  window.removeEventListener('online', refreshConnection)
+  window.removeEventListener('offline', refreshConnection)
+})
+watch(screen, refreshConnection)
 const name = ref(''),
   password = ref(''),
   error = ref(''),
@@ -137,6 +168,8 @@ function logout() {
   void act(async () => {
     await window.sprint.logout()
     profile.value = undefined
+    online.value = false
+    offline.value = false
     register.value = false
     go('login')
   })
@@ -185,7 +218,7 @@ function ranking(id = track.id, level: string = difficulty.value) {
         <button :aria-current="screen==='ranking'?'page':undefined" @click="ranking()" :disabled="busy">Рейтинг</button>
       </nav>
       <div class="tools">
-        <button v-if="profile" class="quiet profile" @click="go('profile')" :disabled="busy">{{profile.name}}</button>
+        <button v-if="profile" class="quiet profile" @click="go('profile')" :disabled="busy">{{profile.name}} · {{online?'Сетевой профиль':'Локальный профиль'}}</button>
         <button class="quiet mute" :aria-pressed="settings.muted" :title="settings.muted?'Включить звук (M)':'Отключить звук (M)'" aria-label="Отключить звук" @click="settings.muted=!settings.muted">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -204,8 +237,8 @@ function ranking(id = track.id, level: string = difficulty.value) {
           <button :aria-pressed="!register" :disabled="busy" @click="register=false;error=''">Вход</button>
           <button :aria-pressed="register" :disabled="busy" @click="register=true;error=''">Регистрация</button>
         </div>
-        <label v-if="configured"><input type="checkbox" v-model="offline" :disabled="busy"> Локальная игра без общего рейтинга</label>
-        <p v-else class="hint">Локальная игра · общий сервер ещё не подключён.</p>
+        <p class="hint" role="status">{{connectionLabel}}</p>
+        <label v-if="connection!=='unconfigured' && connection!=='checking'"><input type="checkbox" v-model="offline" :disabled="busy"> Локальная игра без общего рейтинга</label>
         <form @submit.prevent="auth">
           <label>Логин<input v-model="name" autocomplete="username" maxlength="40" required :disabled="busy"></label>
           <label>Пароль<input v-model="password" type="password" :autocomplete="register?'new-password':'current-password'" :minlength="register?8:1" maxlength="256" :placeholder="register?'От 8 символов':undefined" required :disabled="busy"></label>
